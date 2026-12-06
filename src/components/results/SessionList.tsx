@@ -23,7 +23,7 @@ export function SessionList({ evaluated, onEdit, onDelete }: SessionListProps) {
 				<tr>
 					<th scope="col">{t('sessions.date')}</th>
 					{EXERCISE_GROUPS.map((group) => (
-						<th scope="col" key={group}>{t(`group.${group}`)}</th>
+						<th scope="col" key={group} className="text-end">{t(`group.${group}`)}</th>
 					))}
 					<th scope="col" className="text-end">{t('sessions.total')}</th>
 					<th scope="col">{t('sessions.verdict')}</th>
@@ -36,14 +36,12 @@ export function SessionList({ evaluated, onEdit, onDelete }: SessionListProps) {
 						<td className="text-nowrap">{formatDate(session.date)}</td>
 						{EXERCISE_GROUPS.map((group) => {
 							const result = evaluation.scored.find((s) => s.group === group);
-							if (!result) return <td key={group}>–</td>;
+							if (!result) return <td key={group} className="text-end">–</td>;
+							// Only the points are shown; the exercise and raw result are available on hover.
+							const detail = `${t(`exercise.${result.exerciseId}`)}: ${formatResult(result.value, getExercise(result.exerciseId).unit, t)}`;
 							return (
-								<td key={group}>
-									<div className="small text-body-secondary">{t(`exercise.${result.exerciseId}`)}</div>
-									{formatResult(result.value, getExercise(result.exerciseId).unit, t)}
-									<span className="text-body-secondary">
-										{' '}({result.points ?? '–'} {t('common.points')})
-									</span>
+								<td key={group} className="text-end" title={detail}>
+									{result.points ?? '–'}
 								</td>
 							);
 						})}

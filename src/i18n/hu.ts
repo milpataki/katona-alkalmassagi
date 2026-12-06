@@ -70,7 +70,7 @@ export const hu = {
 	'results.newTest': 'Új felmérés',
 	'nav.editProfile': 'Adatok módosítása',
 	'nav.showTables': 'Ponttáblázatok',
-	'results.age': '{age} éves (a legutóbbi felmérés évében)',
+	'results.age': '{age} éves',
 	'results.empty': 'Még nincs mentett felmérés.',
 
 	'chart.title': 'Pontszámok felmérésenként',

@@ -12,7 +12,13 @@ export function ageInTestYear(birthDate: string, testDate: string): number {
 	return yearOf(testDate) - yearOf(birthDate);
 }
 
-export const isAgeSupported = (age: number): boolean =>
+/** Completed years of life on the given date (the everyday "current age"). */
+export function ageOn(birthDate: string, date: string): number {
+	const hadBirthday = date.slice(5) >= birthDate.slice(5); // compares "mm-dd"
+	return ageInTestYear(birthDate, date) - (hadBirthday ? 0 : 1);
+}
+
+export const isAgeSupported =(age: number): boolean =>
 	age >= MIN_SUPPORTED_AGE && age <= MAX_SUPPORTED_AGE;
 
 /** Today's date as yyyy-mm-dd in local time. */

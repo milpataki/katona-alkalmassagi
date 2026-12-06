@@ -70,7 +70,7 @@ export const en: Dictionary = {
 	'results.newTest': 'New test',
 	'nav.editProfile': 'Edit details',
 	'nav.showTables': 'Score tables',
-	'results.age': 'Age {age} (in the year of the latest test)',
+	'results.age': 'Age {age}',
 	'results.empty': 'No saved tests yet.',
 
 	'chart.title': 'Points per test',

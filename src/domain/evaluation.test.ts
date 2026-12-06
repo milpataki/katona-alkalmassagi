@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ageInTestYear } from './age';
+import { ageInTestYear, ageOn } from './age';
 import { evaluateSession } from './evaluation';
 import { TRAININGS } from './trainings';
 import type { ExerciseId, Profile, ScoreTable, ScoreTables, TestSession } from './types';
@@ -28,6 +28,14 @@ const tables: ScoreTables = new Map<ExerciseId, ScoreTable>([
 const profile = (trainingId: Profile['trainingId']): Profile => ({ trainingId, sex: 'male', birthDate: '2000-05-10' });
 
 const session = (results: TestSession['results']): TestSession => ({ id: 's', date: '2026-06-01', results });
+
+describe('ageOn', () => {
+	it('counts completed years, including the birthday itself', () => {
+		expect(ageOn('1990-06-15', '2026-06-14')).toBe(35);
+		expect(ageOn('1990-06-15', '2026-06-15')).toBe(36);
+		expect(ageOn('1990-12-31', '2026-12-06')).toBe(35);
+	});
+});
 
 describe('ageInTestYear', () => {
 	it('uses the age reached in the calendar year of the test', () => {

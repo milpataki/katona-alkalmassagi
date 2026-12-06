@@ -3,7 +3,7 @@ import Button from 'react-bootstrap/Button';
 import Card from 'react-bootstrap/Card';
 import Col from 'react-bootstrap/Col';
 import Row from 'react-bootstrap/Row';
-import { ageInTestYear, todayIso } from '../../domain/age';
+import { ageInTestYear, ageOn, todayIso } from '../../domain/age';
 import { TRAININGS } from '../../domain/trainings';
 import type { ExerciseId, ExerciseResult, Profile, TestSession } from '../../domain/types';
 import { useI18n } from '../../i18n/I18nContext';
@@ -31,7 +31,9 @@ export function ResultsView({ profile, onNewTest, showTables, onHideTables }: Re
 
 	const training = TRAININGS[profile.trainingId];
 	const latest = evaluated.at(-1);
-	const age = ageInTestYear(profile.birthDate, latest?.session.date ?? todayIso());
+	// Scoring age (HVKF: age reached in the test year) – used for the score tables.
+	const scoringAge = ageInTestYear(profile.birthDate, latest?.session.date ?? todayIso());
+	const currentAge = ageOn(profile.birthDate, todayIso());
 
 	const latestResults = useMemo(() => {
 		const map = new Map<ExerciseId, ExerciseResult>();
@@ -50,7 +52,7 @@ export function ResultsView({ profile, onNewTest, showTables, onHideTables }: Re
 					<div className="d-flex flex-wrap align-items-center gap-2">
 						<span className="fw-semibold text-primary-emphasis">{t(`training.${training.id}`)}</span>
 						<small className="text-body-secondary">
-							{t(`sex.${profile.sex}`)} · {t('results.age', { age })}
+							{t(`sex.${profile.sex}`)} · {t('results.age', { age: currentAge })}
 						</small>
 					</div>
 					<h2 className="h4 mb-1">{t('results.title')}</h2>
@@ -98,7 +100,7 @@ export function ResultsView({ profile, onNewTest, showTables, onHideTables }: Re
 				show={showTables}
 				onHide={onHideTables}
 				profile={profile}
-				age={age}
+				age={scoringAge}
 				latestResults={latestResults}
 			/>
 		</>
