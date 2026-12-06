@@ -1,0 +1,41 @@
+import { describe, expect, it } from 'vitest';
+import { scoreResult } from './scoring';
+import type { ScoreTable } from './types';
+
+const pushUps: ScoreTable = {
+	exerciseId: 'pushUp',
+	rows: [
+		{ sex: 'any', ageMin: 0, ageMax: 24, points: 100, value: 60 },
+		{ sex: 'any', ageMin: 0, ageMax: 24, points: 99, value: 59 },
+		// 98 points missing (empty cell in the official table)
+		{ sex: 'any', ageMin: 0, ageMax: 24, points: 97, value: 55 },
+		{ sex: 'any', ageMin: 0, ageMax: 24, points: 30, value: 17 },
+		{ sex: 'any', ageMin: 25, ageMax: 29, points: 100, value: 58 },
+	],
+};
+
+const run: ScoreTable = {
+	exerciseId: 'run3200',
+	rows: [
+		{ sex: 'male', ageMin: 0, ageMax: 24, points: 160, value: 810 },
+		{ sex: 'male', ageMin: 0, ageMax: 24, points: 60, value: 1172 },
+		{ sex: 'female', ageMin: 0, ageMax: 24, points: 160, value: 920 },
+	],
+};
+
+describe('scoreResult (higher is better)', () => {
+	it('scores an exact match', () => expect(scoreResult(pushUps, 'male', 20, 59)).toBe(99));
+	it('rounds down between values and skips empty cells', () => expect(scoreResult(pushUps, 'male', 20, 57)).toBe(97));
+	it('caps at the best score', () => expect(scoreResult(pushUps, 'male', 20, 80)).toBe(100));
+	it('returns 0 below the lowest value', () => expect(scoreResult(pushUps, 'male', 20, 10)).toBe(0));
+	it('uses the age group column', () => expect(scoreResult(pushUps, 'male', 26, 58)).toBe(100));
+	it('returns null without a table', () => expect(scoreResult(undefined, 'male', 20, 10)).toBeNull());
+	it('returns null when the age is not covered', () => expect(scoreResult(pushUps, 'male', 70, 50)).toBeNull());
+});
+
+describe('scoreResult (lower is better)', () => {
+	it('scores a fast time', () => expect(scoreResult(run, 'male', 22, 800)).toBe(160));
+	it('rounds to the next slower threshold', () => expect(scoreResult(run, 'male', 22, 1000)).toBe(60));
+	it('returns 0 when too slow', () => expect(scoreResult(run, 'male', 22, 1300)).toBe(0));
+	it('uses sex-specific rows', () => expect(scoreResult(run, 'female', 22, 900)).toBe(160));
+});

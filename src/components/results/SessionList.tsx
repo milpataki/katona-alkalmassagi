@@ -1,0 +1,65 @@
+import Button from 'react-bootstrap/Button';
+import Table from 'react-bootstrap/Table';
+import { getExercise } from '../../domain/exercises';
+import { EXERCISE_GROUPS, type TestSession } from '../../domain/types';
+import { useI18n } from '../../i18n/I18nContext';
+import type { EvaluatedSession } from '../../state/useEvaluations';
+import { formatResult } from '../common/format';
+import { VerdictBadge } from './VerdictBadge';
+
+interface SessionListProps {
+	evaluated: readonly EvaluatedSession[];
+	onEdit(session: TestSession): void;
+	onDelete(session: TestSession): void;
+}
+
+/** Table view of all saved tests (also the accessible alternative to the chart). */
+export function SessionList({ evaluated, onEdit, onDelete }: SessionListProps) {
+	const { t, formatDate } = useI18n();
+
+	return (
+		<Table responsive hover size="sm" className="align-middle mb-0">
+			<thead>
+				<tr>
+					<th scope="col">{t('sessions.date')}</th>
+					{EXERCISE_GROUPS.map((group) => (
+						<th scope="col" key={group}>{t(`group.${group}`)}</th>
+					))}
+					<th scope="col" className="text-end">{t('sessions.total')}</th>
+					<th scope="col">{t('sessions.verdict')}</th>
+					<th scope="col" className="text-end">{t('sessions.actions')}</th>
+				</tr>
+			</thead>
+			<tbody>
+				{[...evaluated].reverse().map(({ session, evaluation }) => (
+					<tr key={session.id}>
+						<td className="text-nowrap">{formatDate(session.date)}</td>
+						{EXERCISE_GROUPS.map((group) => {
+							const result = evaluation.scored.find((s) => s.group === group);
+							if (!result) return <td key={group}>–</td>;
+							return (
+								<td key={group}>
+									<div className="small text-body-secondary">{t(`exercise.${result.exerciseId}`)}</div>
+									{formatResult(result.value, getExercise(result.exerciseId).unit, t)}
+									<span className="text-body-secondary">
+										{' '}({result.points ?? '–'} {t('common.points')})
+									</span>
+								</td>
+							);
+						})}
+						<td className="text-end fw-semibold">{evaluation.total}</td>
+						<td><VerdictBadge verdict={evaluation.verdict} /></td>
+						<td className="text-end text-nowrap">
+							<Button size="sm" variant="outline-primary" className="me-1" onClick={() => onEdit(session)}>
+								{t('common.edit')}
+							</Button>
+							<Button size="sm" variant="outline-danger" onClick={() => onDelete(session)}>
+								{t('common.delete')}
+							</Button>
+						</td>
+					</tr>
+				))}
+			</tbody>
+		</Table>
+	);
+}
