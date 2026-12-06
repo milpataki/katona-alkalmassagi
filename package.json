@@ -7,7 +7,9 @@
 		"preview": "vite preview"
 	},
 	"dependencies": {
-		"preact": "^11.0.0"
+		"bootstrap": "^5.3.9",
+		"preact": "^11.0.0",
+		"react-bootstrap": "^2.10.10"
 	},
 	"devDependencies": {
 		"@preact/preset-vite": "^2.10.6",
