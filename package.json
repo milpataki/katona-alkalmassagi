@@ -10,6 +10,7 @@
 		"data:parse": "node scripts/parse-score-tables.ts"
 	},
 	"dependencies": {
+		"@vscode/codicons": "^0.0.46-24",
 		"bootstrap": "^5.3.9",
 		"chart.js": "^4.6.3",
 		"preact": "^11.0.0",

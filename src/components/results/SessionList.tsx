@@ -5,6 +5,7 @@ import { EXERCISE_GROUPS, type TestSession } from '../../domain/types';
 import { useI18n } from '../../i18n/I18nContext';
 import type { EvaluatedSession } from '../../state/useEvaluations';
 import { formatResult } from '../common/format';
+import { Icon } from '../common/Icon';
 import { VerdictBadge } from './VerdictBadge';
 
 interface SessionListProps {
@@ -48,11 +49,24 @@ export function SessionList({ evaluated, onEdit, onDelete }: SessionListProps) {
 						<td className="text-end fw-semibold">{evaluation.total}</td>
 						<td><VerdictBadge verdict={evaluation.verdict} /></td>
 						<td className="text-end text-nowrap">
-							<Button size="sm" variant="outline-primary" className="me-1" onClick={() => onEdit(session)}>
-								{t('common.edit')}
+							<Button
+								size="sm"
+								variant="outline-primary"
+								className="me-1"
+								title={t('common.edit')}
+								aria-label={`${t('common.edit')} – ${formatDate(session.date)}`}
+								onClick={() => onEdit(session)}
+							>
+								<Icon name="edit" />
 							</Button>
-							<Button size="sm" variant="outline-danger" onClick={() => onDelete(session)}>
-								{t('common.delete')}
+							<Button
+								size="sm"
+								variant="outline-danger"
+								title={t('common.delete')}
+								aria-label={`${t('common.delete')} – ${formatDate(session.date)}`}
+								onClick={() => onDelete(session)}
+							>
+								<Icon name="trash" />
 							</Button>
 						</td>
 					</tr>
