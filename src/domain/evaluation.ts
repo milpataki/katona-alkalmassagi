@@ -1,7 +1,7 @@
 import { ageInTestYear } from './age';
 import { getExercise } from './exercises';
 import { scoreResult } from './scoring';
-import type { Training } from './trainings';
+import { hasPassMark, type Training } from './trainings';
 import {
 	EXERCISE_GROUPS,
 	type Evaluation,
@@ -58,6 +58,7 @@ export function evaluateSession(
 	let verdict: Verdict;
 	if (failedGroups.length > 0) verdict = 'unfit';
 	else if (missingGroups.length > 0) verdict = 'incomplete';
+	else if (!hasPassMark(rules)) verdict = 'unrated';
 	else verdict = rules.minTotal === undefined || total >= rules.minTotal ? 'fit' : 'unfit';
 
 	let rating: Rating = null;

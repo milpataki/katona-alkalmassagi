@@ -19,7 +19,7 @@ export type ExerciseId =
 /** reps: repetitions, seconds: hold duration, time: elapsed time in seconds (lower is better). */
 export type Unit = 'reps' | 'seconds' | 'time';
 
-export type TrainingId = 'f1Applicant' | 'f1Officer' | 'f2Service';
+export type TrainingId = 'f1Applicant' | 'f1Officer' | 'f2Service' | 'reserve';
 
 export interface Exercise {
 	id: ExerciseId;
@@ -67,7 +67,8 @@ export interface TestSession {
 	results: ExerciseResult[];
 }
 
-export type Verdict = 'fit' | 'unfit' | 'incomplete';
+/** unrated: the assessment has no minimum points, so there is no pass/fail. */
+export type Verdict = 'fit' | 'unfit' | 'incomplete' | 'unrated';
 
 export type Rating = 'excellent' | 'good' | 'adequate' | null;
 

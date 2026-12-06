@@ -70,8 +70,8 @@ declare module 'chart.js' {
 /** Stacked bar per test session; each segment is the points of one exercise. */
 export function ResultsChart({ evaluated, threshold }: ResultsChartProps) {
 	const { t, formatDate } = useI18n();
-	const { resolved } = useTheme();
-	const chrome = chartChrome(resolved);
+	const { theme } = useTheme();
+	const chrome = chartChrome(theme);
 
 	const data = useMemo<ChartData<'bar', number[], string>>(
 		() => ({
@@ -79,7 +79,7 @@ export function ResultsChart({ evaluated, threshold }: ResultsChartProps) {
 			datasets: EXERCISE_GROUPS.map((group, i) => ({
 				label: t(`group.${group}`),
 				data: evaluated.map(({ evaluation }) => evaluation.groupPoints[group] ?? 0),
-				backgroundColor: seriesColor(resolved, group),
+				backgroundColor: seriesColor(theme, group),
 				// 2px surface gap between stacked segments, 4px rounded top on the topmost segment.
 				borderColor: chrome.surface,
 				borderWidth: { top: 2 },
@@ -88,7 +88,7 @@ export function ResultsChart({ evaluated, threshold }: ResultsChartProps) {
 				maxBarThickness: 56,
 			})),
 		}),
-		[evaluated, resolved, chrome.surface, t, formatDate],
+		[evaluated, theme, chrome.surface, t, formatDate],
 	);
 
 	const options = useMemo<ChartOptions<'bar'>>(

@@ -1,12 +1,15 @@
+
+
 export const hu = {
 	'app.title': 'Katonai fizikai alkalmasság',
 	'app.source': 'Forrás: 2/2024. (XII. 30.) HVKF utasítás, módosítva az 1/2025. (VII. 3.) HVKF utasítással.',
 
+	'nav.menu': 'Menü',
+	'nav.openMenu': 'Menü megnyitása',
 	'nav.language': 'Nyelv',
 	'nav.theme': 'Téma',
 	'theme.light': 'Világos',
 	'theme.dark': 'Sötét',
-	'theme.system': 'Rendszer',
 
 	'common.next': 'Tovább',
 	'common.back': 'Vissza',
@@ -24,7 +27,7 @@ export const hu = {
 	'wizard.sex.question': 'Mi a nemed?',
 	'wizard.birthDate.question': 'Mikor születtél?',
 	'wizard.birthDate.ageWarning': 'A felmérés évében {age} éves leszel. A ponttáblázatok 18–65 év közötti korra vonatkoznak.',
-	'wizard.testDate.question': 'Mikor volt (lesz) a felmérés?',
+	'wizard.testDate.question': 'A felmérés dátuma:',
 	'wizard.testDate.today': 'Ma',
 	'wizard.exercise.question': '{group}: mi lett az eredményed?',
 	'wizard.exercise.choose': 'Válaszd ki a mozgásformát',
@@ -38,6 +41,8 @@ export const hu = {
 	'training.f1Officer.desc': 'Honvédtiszti alapképzésre jelentkezők. Összesen legalább 220 pont szükséges.',
 	'training.f2Service': 'F2 – Hivatásos / szerződéses állomány',
 	'training.f2Service.desc': 'Éves fizikai felmérés (KNBSZ-jelentkezők és külföldi szolgálatra induló önkéntes tartalékosok is). Legalább 60/30/30 pont és összesen legalább 220 pont (Megfelelő).',
+	'training.reserve': 'Tartalékos felmérés',
+	'training.reserve.desc': 'Az F2 mozgásformái és ponttáblázatai, minimum pontszám nélkül. Az eredmény pontozva van, de nincs megfelelt / nem felelt meg minősítés.',
 
 	'sex.male': 'Férfi',
 	'sex.female': 'Nő',
@@ -63,8 +68,8 @@ export const hu = {
 
 	'results.title': 'Eredményeid',
 	'results.newTest': 'Új felmérés',
-	'results.editProfile': 'Adatok módosítása',
-	'results.showTables': 'Ponttáblázatok megtekintése',
+	'nav.editProfile': 'Adatok módosítása',
+	'nav.showTables': 'Ponttáblázatok',
 	'results.age': '{age} éves (a legutóbbi felmérés évében)',
 	'results.empty': 'Még nincs mentett felmérés.',
 
@@ -82,6 +87,7 @@ export const hu = {
 	'eval.verdict.fit': 'Megfelelt',
 	'eval.verdict.unfit': 'Nem felelt meg',
 	'eval.verdict.incomplete': 'Nem értékelhető teljesen',
+	'eval.verdict.unrated': 'Nincs minimum',
 	'eval.incompleteHint': 'Ehhez a mozgásformához nincs elérhető hivatalos ponttáblázat, ezért az eredmény nem pontozható.',
 	'eval.rating.excellent': 'Kiváló',
 	'eval.rating.good': 'Jó',

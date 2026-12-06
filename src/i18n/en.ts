@@ -4,11 +4,12 @@ export const en: Dictionary = {
 	'app.title': 'Military physical fitness',
 	'app.source': 'Source: HVKF instruction 2/2024 (XII. 30.), as amended by HVKF instruction 1/2025 (VII. 3.).',
 
+	'nav.menu': 'Menu',
+	'nav.openMenu': 'Open menu',
 	'nav.language': 'Language',
 	'nav.theme': 'Theme',
 	'theme.light': 'Light',
 	'theme.dark': 'Dark',
-	'theme.system': 'System',
 
 	'common.next': 'Next',
 	'common.back': 'Back',
@@ -40,6 +41,8 @@ export const en: Dictionary = {
 	'training.f1Officer.desc': 'Applicants for officer basic training. At least 220 points in total.',
 	'training.f2Service': 'F2 – Professional / contract personnel',
 	'training.f2Service.desc': 'Annual fitness assessment (also for KNBSZ applicants and volunteer reservists before deployment). At least 60/30/30 points and a total of at least 220 (Adequate).',
+	'training.reserve': 'Reserve assessment',
+	'training.reserve.desc': 'The F2 exercises and score tables without minimum points. Results are scored, but there is no pass or fail.',
 
 	'sex.male': 'Male',
 	'sex.female': 'Female',
@@ -65,8 +68,8 @@ export const en: Dictionary = {
 
 	'results.title': 'Your results',
 	'results.newTest': 'New test',
-	'results.editProfile': 'Edit details',
-	'results.showTables': 'Show score tables',
+	'nav.editProfile': 'Edit details',
+	'nav.showTables': 'Score tables',
 	'results.age': 'Age {age} (in the year of the latest test)',
 	'results.empty': 'No saved tests yet.',
 
@@ -84,6 +87,7 @@ export const en: Dictionary = {
 	'eval.verdict.fit': 'Passed',
 	'eval.verdict.unfit': 'Failed',
 	'eval.verdict.incomplete': 'Cannot be fully scored',
+	'eval.verdict.unrated': 'No minimum',
 	'eval.incompleteHint': 'There is no official score table for this exercise, so the result cannot be scored.',
 	'eval.rating.excellent': 'Excellent',
 	'eval.rating.good': 'Good',

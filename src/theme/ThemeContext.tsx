@@ -3,27 +3,23 @@ import { createContext } from 'preact';
 import { useCallback, useContext, useEffect, useMemo, useState } from 'preact/hooks';
 import { preferences } from '../data/storage';
 
-export type ThemePreference = 'light' | 'dark' | 'system';
-export type ResolvedTheme = 'light' | 'dark';
+export type Theme = 'light' | 'dark';
 
-export const THEME_PREFERENCES: readonly ThemePreference[] = ['light', 'dark', 'system'];
+export const THEMES: readonly Theme[] = ['light', 'dark'];
 
 interface ThemeValue {
-	preference: ThemePreference;
-	resolved: ResolvedTheme;
-	setPreference(preference: ThemePreference): void;
+	theme: Theme;
+	setTheme(theme: Theme): void;
 }
 
 const ThemeContext = createContext<ThemeValue | null>(null);
 
 const DARK_QUERY = '(prefers-color-scheme: dark)';
 
-function initialPreference(): ThemePreference {
-	const saved = preferences.get('theme');
-	return saved === 'light' || saved === 'dark' || saved === 'system' ? saved : 'system';
-}
+const isTheme = (value: unknown): value is Theme => value === 'light' || value === 'dark';
 
-function useSystemTheme(): ResolvedTheme {
+/** The operating system's colour scheme, kept up to date. */
+function useSystemTheme(): Theme {
 	const [systemDark, setSystemDark] = useState(() => window.matchMedia(DARK_QUERY).matches);
 	useEffect(() => {
 		const media = window.matchMedia(DARK_QUERY);
@@ -34,21 +30,28 @@ function useSystemTheme(): ResolvedTheme {
 	return systemDark ? 'dark' : 'light';
 }
 
+/**
+ * Light or dark theme. Until the user picks one, the theme silently follows the system;
+ * an explicit choice is saved and wins from then on.
+ */
 export function ThemeProvider({ children }: { children: ComponentChildren }) {
-	const [preference, setPreferenceState] = useState<ThemePreference>(initialPreference);
+	const [chosen, setChosen] = useState<Theme | null>(() => {
+		const saved = preferences.get('theme');
+		return isTheme(saved) ? saved : null;
+	});
 	const system = useSystemTheme();
-	const resolved: ResolvedTheme = preference === 'system' ? system : preference;
+	const theme = chosen ?? system;
 
 	useEffect(() => {
-		document.documentElement.setAttribute('data-bs-theme', resolved);
-	}, [resolved]);
+		document.documentElement.setAttribute('data-bs-theme', theme);
+	}, [theme]);
 
-	const setPreference = useCallback((next: ThemePreference) => {
+	const setTheme = useCallback((next: Theme) => {
 		preferences.set('theme', next);
-		setPreferenceState(next);
+		setChosen(next);
 	}, []);
 
-	const value = useMemo(() => ({ preference, resolved, setPreference }), [preference, resolved, setPreference]);
+	const value = useMemo(() => ({ theme, setTheme }), [theme, setTheme]);
 	return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 

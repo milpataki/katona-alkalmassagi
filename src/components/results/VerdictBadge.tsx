@@ -6,6 +6,7 @@ const STYLE: Record<Verdict, { bg: string; text?: string; icon: string }> = {
 	fit: { bg: 'success', icon: '✓' },
 	unfit: { bg: 'danger', icon: '✗' },
 	incomplete: { bg: 'warning', text: 'dark', icon: '?' },
+	unrated: { bg: 'secondary', icon: '–' },
 };
 
 /** Status is never conveyed by colour alone: icon + label. */

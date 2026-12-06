@@ -73,7 +73,17 @@ export const TRAININGS: Readonly<Record<TrainingId, Training>> = {
 		},
 		availableExercises: f2Exercises,
 	},
+	reserve: {
+		id: 'reserve',
+		// Reserve assessment: the F2 exercises, scored with the same tables, but without minimum points.
+		rules: { groupMinimums: {} },
+		availableExercises: f2Exercises,
+	},
 };
+
+/** Whether a training defines any pass mark at all; without one, results are only scored. */
+export const hasPassMark = ({ groupMinimums, minTotal }: TrainingRules): boolean =>
+	minTotal !== undefined || Object.keys(groupMinimums).length > 0;
 
 export const ALL_TRAININGS: readonly Training[] = Object.values(TRAININGS);
 

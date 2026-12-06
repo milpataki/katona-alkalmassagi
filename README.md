@@ -10,7 +10,7 @@ The app works as a wizard and asks one question at a time:
 4. Test date
 5. Results, one exercise group per step
 
-It scores the results with the official tables and shows every saved test as a stacked bar chart. Saved tests can be edited or deleted, and the score tables for your sex and age group are one click away. The app is in Hungarian and English, with light, dark and system themes.
+It scores the results with the official tables and shows every saved test as a stacked bar chart. Saved tests can be edited or deleted. The menu holds the score tables for your sex and age group, profile editing, the language switch (Hungarian / English) and the light / dark theme, which follows the system until one is chosen.
 
 ## Scripts
 
@@ -68,6 +68,7 @@ src/
 | F1 – Applicant | 2000 m run, push-up (men) or knee push-up (women), lapockaemelés | endurance ≥ 60, the other two ≥ 30 each |
 | F1 – Officer basic training | same as F1 | total ≥ 220 (2. § (6)) |
 | F2 – Professional / contract personnel | endurance by age (≤ 44: 3200 m; 45–49: 2000 m; 50+: 2000 m run, 1600 m march or 400 m swim), one upper-body and one trunk-leg exercise | 60 / 30 / 30 minimums and total ≥ 220 ("Megfelelő"); "jó" from 280, "kiváló" from 330 (6. melléklet) |
+| Reserve assessment | same as F2 | no minimum points: results are scored, the verdict is "no minimum" instead of pass/fail |
 
 Age is the age reached in the calendar year of the test ("tárgyévben betöltött"). A result between two table values scores the lower value it reaches.
 

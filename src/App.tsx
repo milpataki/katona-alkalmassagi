@@ -18,6 +18,12 @@ export function App() {
 		profile ? { kind: 'results' } : { kind: 'wizard', mode: 'full' },
 	);
 
+	const [showTables, setShowTables] = useState(false);
+
+	const editProfile = () => setView({ kind: 'wizard', mode: 'profile' });
+	// Profile actions only from the results view: the wizard asks the profile questions itself.
+	const onResults = profile !== null && view.kind === 'results';
+
 	const handleComplete = ({ profile: nextProfile, test }: WizardResult) => {
 		setProfile(nextProfile);
 		if (test) addSession({ id: newId(), date: test.date, results: test.results });
@@ -26,7 +32,10 @@ export function App() {
 
 	return (
 		<>
-			<AppNavbar />
+			<AppNavbar
+				onEditProfile={onResults ? editProfile : undefined}
+				onShowTables={onResults ? () => setShowTables(true) : undefined}
+			/>
 			<Container as="main" className="pb-5">
 				<ScoreTablesProvider>
 					{view.kind === 'wizard' || !profile ? (
@@ -41,7 +50,8 @@ export function App() {
 						<ResultsView
 							profile={profile}
 							onNewTest={() => setView({ kind: 'wizard', mode: 'test' })}
-							onEditProfile={() => setView({ kind: 'wizard', mode: 'profile' })}
+							showTables={showTables}
+							onHideTables={() => setShowTables(false)}
 						/>
 					)}
 				</ScoreTablesProvider>

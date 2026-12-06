@@ -18,15 +18,16 @@ import { SessionList } from './SessionList';
 interface ResultsViewProps {
 	profile: Profile;
 	onNewTest(): void;
-	onEditProfile(): void;
+	/** Whether the score tables panel (opened from the app menu) is visible. */
+	showTables: boolean;
+	onHideTables(): void;
 }
 
-export function ResultsView({ profile, onNewTest, onEditProfile }: ResultsViewProps) {
+export function ResultsView({ profile, onNewTest, showTables, onHideTables }: ResultsViewProps) {
 	const { t, formatDate } = useI18n();
 	const { sessions, updateSession, deleteSession } = useAppState();
 	const evaluated = useEvaluations(profile, sessions);
 	const [editing, setEditing] = useState<TestSession | null>(null);
-	const [showTables, setShowTables] = useState(false);
 
 	const training = TRAININGS[profile.trainingId];
 	const latest = evaluated.at(-1);
@@ -46,26 +47,15 @@ export function ResultsView({ profile, onNewTest, onEditProfile }: ResultsViewPr
 		<>
 			<div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
 				<div>
-					<h2 className="h4 mb-1">{t('results.title')}</h2>
 					<div className="d-flex flex-wrap align-items-center gap-2">
-						<Button
-							size="sm"
-							variant="outline-primary"
-							onClick={() => setShowTables(true)}
-							title={t('results.showTables')}
-						>
-							{t(`training.${training.id}`)} <span aria-hidden="true">▸</span>
-							<span className="visually-hidden"> – {t('results.showTables')}</span>
-						</Button>
+						<span className="fw-semibold text-primary-emphasis">{t(`training.${training.id}`)}</span>
 						<small className="text-body-secondary">
 							{t(`sex.${profile.sex}`)} · {t('results.age', { age })}
 						</small>
 					</div>
+					<h2 className="h4 mb-1">{t('results.title')}</h2>
 				</div>
-				<div className="d-flex gap-2">
-					<Button variant="outline-secondary" onClick={onEditProfile}>{t('results.editProfile')}</Button>
 					<Button variant="primary" onClick={onNewTest}>{t('results.newTest')}</Button>
-				</div>
 			</div>
 
 			{!latest ? (
@@ -106,7 +96,7 @@ export function ResultsView({ profile, onNewTest, onEditProfile }: ResultsViewPr
 
 			<ScoreTablesView
 				show={showTables}
-				onHide={() => setShowTables(false)}
+				onHide={onHideTables}
 				profile={profile}
 				age={age}
 				latestResults={latestResults}

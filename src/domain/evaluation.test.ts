@@ -79,6 +79,25 @@ describe('evaluateSession', () => {
 		expect(e.rating).toBeNull();
 	});
 
+	it('reserve: scores the F2 exercises without any minimum', () => {
+		const e = evaluateSession(TRAININGS.reserve, profile('reserve'), session([
+			{ exerciseId: 'run3200', value: 2000 - 10 },
+			{ exerciseId: 'pullUp', value: 5 },
+			{ exerciseId: 'plank', value: 0 },
+		]), tables);
+		expect(e.total).toBe(15);
+		expect(e.verdict).toBe('unrated');
+		expect(e.failedGroups).toEqual([]);
+		expect(e.rating).toBeNull();
+	});
+
+	it('reserve: offers the same exercises as F2', () => {
+		for (const age of [30, 47, 55]) {
+			expect(TRAININGS.reserve.availableExercises('endurance', 'female', age))
+				.toEqual(TRAININGS.f2Service.availableExercises('endurance', 'female', age));
+		}
+	});
+
 	it('is incomplete when an exercise has no score table', () => {
 		const e = evaluateSession(TRAININGS.f1Applicant, profile('f1Applicant'), session([
 			{ exerciseId: 'run2000', value: 500 },
