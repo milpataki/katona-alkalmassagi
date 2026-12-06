@@ -37,7 +37,7 @@ export const hu = {
 	'training.f1Officer': 'F1 – Honvédtiszti alapképzés',
 	'training.f1Officer.desc': 'Honvédtiszti alapképzésre jelentkezők. Összesen legalább 220 pont szükséges.',
 	'training.f2Service': 'F2 – Hivatásos / szerződéses állomány',
-	'training.f2Service.desc': 'Éves fizikai felmérés (KNBSZ-jelentkezők és külföldi szolgálatra induló önkéntes tartalékosok is). 60/30/30 pont minimum és a „Megfelelő” összpontszám.',
+	'training.f2Service.desc': 'Éves fizikai felmérés (KNBSZ-jelentkezők és külföldi szolgálatra induló önkéntes tartalékosok is). Legalább 60/30/30 pont és összesen legalább 220 pont (Megfelelő).',
 
 	'sex.male': 'Férfi',
 	'sex.female': 'Nő',
@@ -86,7 +86,6 @@ export const hu = {
 	'eval.rating.excellent': 'Kiváló',
 	'eval.rating.good': 'Jó',
 	'eval.rating.adequate': 'Megfelelő',
-	'eval.assumption': 'A „Megfelelő” összpontszám (6. melléklet) nem volt elérhető, ezért 220 ponttal számolunk.',
 
 	'sessions.title': 'Korábbi felmérések',
 	'sessions.date': 'Dátum',

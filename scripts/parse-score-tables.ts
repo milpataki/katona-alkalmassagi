@@ -33,6 +33,14 @@ const TABLE_SPECS: readonly TableSpec[] = [
 	{ heading: /^2\.3\.\s*Alkarfekvőtámasz/i, exerciseId: 'plank', sex: 'any' },
 	{ heading: /^3\.1\.\s*3200 méteres.*férfi/i, exerciseId: 'run3200', sex: 'male' },
 	{ heading: /^3\.2\.\s*3200 méteres.*nő/i, exerciseId: 'run3200', sex: 'female' },
+	{ heading: /^3\.3\.\s*2000 méteres.*férfi/i, exerciseId: 'run2000', sex: 'male' },
+	{ heading: /^3\.4\.\s*2000 méteres.*nő/i, exerciseId: 'run2000', sex: 'female' },
+	{ heading: /^3\.5\.\s*1600 méteres.*férfi/i, exerciseId: 'walk1600', sex: 'male' },
+	{ heading: /^3\.6\.\s*1600 méteres.*nő/i, exerciseId: 'walk1600', sex: 'female' },
+	{ heading: /^3\.7\.\s*Kerékpár-ergometria.*férfi/i, exerciseId: 'bikeErgometer', sex: 'male' },
+	{ heading: /^3\.8\.\s*Kerékpár-ergometria.*nő/i, exerciseId: 'bikeErgometer', sex: 'female' },
+	{ heading: /^3\.9\.\s*400 m úszás.*férfi/i, exerciseId: 'swim400', sex: 'male' },
+	{ heading: /^3\.10\.\s*400 m úszás.*nő/i, exerciseId: 'swim400', sex: 'female' },
 ];
 
 interface CsvRow {
@@ -92,6 +100,10 @@ function parseSubLabel(label: string): Pick<ColumnDescriptor, 'sex' | 'kind'> | 
 
 const isNumber = (s: string | undefined): boolean => s !== undefined && /^\d+$/.test(s);
 
+/** Accepts integers and Hungarian decimal-comma numbers (e.g. "3,24" watt/kg). */
+const isDecimal = (s: string | undefined): boolean => s !== undefined && /^\d+(,\d+)?$/.test(s);
+const toDecimal = (s: string): number => Number(s.replace(',', '.'));
+
 export function gridToRows(grid: string[][], tableSex: CsvSex): CsvRow[] {
 	const headerCount = grid.findIndex((row) => isNumber(row[0]));
 	if (headerCount < 1) throw new Error('Table has no header row');
@@ -116,9 +128,10 @@ export function gridToRows(grid: string[][], tableSex: CsvSex): CsvRow[] {
 			const col = columns[c]!;
 			if (col.kind === 'seconds') continue; // consumed together with its minutes column
 			const cell = line[c];
-			if (!isNumber(cell)) continue; // empty cell: this score is not reachable in this column
-			let value = Number(cell);
+			if (!isDecimal(cell)) continue; // empty cell: this score is not reachable in this column
+			let value = toDecimal(cell);
 			if (col.kind === 'minutes') {
+				if (!isNumber(cell)) throw new Error(`Invalid minutes "${cell}" at points=${points}`);
 				const secs = line[c + 1];
 				if (!isNumber(secs)) throw new Error(`Missing seconds next to minutes at points=${points}`);
 				value = value * 60 + Number(secs);
@@ -137,7 +150,9 @@ function toCsv(rows: CsvRow[]): string {
 
 function main(): void {
 	const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-	const input = resolve(process.argv[2] ?? join(root, 'input', 'HVKF_utasitas.njt.htm'));
+	// Consolidated 2/2024 HVKF text (incl. the 1/2025 amendment), saved after scrolling to the end
+	// so that every lazily loaded annex is present.
+	const input = resolve(process.argv[2] ?? join(root, 'input', '2_2024_HVKF_utasitas2.njt.htm'));
 	const outDir = resolve(process.argv[3] ?? join(root, 'public', 'data'));
 
 	const doc = parse(readFileSync(input, 'utf8'));
@@ -150,13 +165,13 @@ function main(): void {
 		if (el.tagName === 'P') {
 			const text = normalize(el.text);
 			if (/^\d+\.\d+\.\s/.test(text)) lastHeading = text;
+			else if (/^\d+\. melléklet/.test(text)) lastHeading = ''; // a new annex starts
 			continue;
 		}
-		const spec = TABLE_SPECS.find((s) => s.heading.test(lastHeading));
-		if (!spec) {
-			console.warn(`Skipping table with unknown heading: "${lastHeading}"`);
-			continue;
-		}
+		const heading = lastHeading;
+		lastHeading = ''; // a heading belongs to the first table after it only
+		const spec = TABLE_SPECS.find((s) => s.heading.test(heading));
+		if (!spec) continue; // tables of other annexes (forms, body composition, …)
 		if (matched.has(spec)) throw new Error(`Heading matched twice: ${spec.heading}`);
 		matched.add(spec);
 		const rows = gridToRows(tableToGrid(el), spec.sex);

@@ -2,8 +2,8 @@ import { EXERCISES } from './exercises';
 import type { ExerciseGroup, ExerciseId, Sex, TrainingId } from './types';
 
 /**
- * Total needed for the "Megfelelő" level of the F2 requirement (2/2024 HVKF 6. melléklet).
- * ASSUMPTION: Annex 6 was not available; 220 is taken from 6. § (11) and 2. § (6).
+ * Total needed for the "Megfelelő" level of the F2 requirement (2/2024 HVKF 6. melléklet:
+ * Kiváló 330–360, Jó 280–329, Megfelelő 220–279, Nem megfelelő 0–219).
  */
 export const MEGFELELO_TOTAL_THRESHOLD = 220;
 

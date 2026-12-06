@@ -39,7 +39,7 @@ export const en: Dictionary = {
 	'training.f1Officer': 'F1 – Officer basic training',
 	'training.f1Officer.desc': 'Applicants for officer basic training. At least 220 points in total.',
 	'training.f2Service': 'F2 – Professional / contract personnel',
-	'training.f2Service.desc': 'Annual fitness assessment (also for KNBSZ applicants and volunteer reservists before deployment). 60/30/30 minimums and the "Adequate" total.',
+	'training.f2Service.desc': 'Annual fitness assessment (also for KNBSZ applicants and volunteer reservists before deployment). At least 60/30/30 points and a total of at least 220 (Adequate).',
 
 	'sex.male': 'Male',
 	'sex.female': 'Female',
@@ -88,7 +88,6 @@ export const en: Dictionary = {
 	'eval.rating.excellent': 'Excellent',
 	'eval.rating.good': 'Good',
 	'eval.rating.adequate': 'Adequate',
-	'eval.assumption': 'The "Adequate" total (Annex 6) was not available, so 220 points are assumed.',
 
 	'sessions.title': 'Previous tests',
 	'sessions.date': 'Date',

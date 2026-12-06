@@ -68,11 +68,6 @@ export function EvaluationSummary({ latest, training }: EvaluationSummaryProps) 
 					</span>
 				</ListGroup.Item>
 			</ListGroup>
-			{training.id === 'f2Service' && (
-				<Card.Footer>
-					<small className="text-body-secondary">{t('eval.assumption')}</small>
-				</Card.Footer>
-			)}
 		</Card>
 	);
 }

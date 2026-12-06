@@ -32,4 +32,20 @@ describe('table parsing', () => {
 			<tr><td>160</td><td>13</td><td>30</td></tr>`));
 		expect(gridToRows(grid, 'male')).toEqual([{ sex: 'male', ageMin: 25, ageMax: 29, points: 160, value: 810 }]);
 	});
+
+	it('skips empty minute/second pairs', () => {
+		const grid = tableToGrid(table(`
+			<tr><td rowspan="2">Pont</td><td colspan="2">&lt;25 év</td><td colspan="2">50–54 év</td></tr>
+			<tr><td>perc</td><td>mp</td><td>perc</td><td>mp</td></tr>
+			<tr><td>160</td><td></td><td></td><td>11</td><td>6</td></tr>`));
+		expect(gridToRows(grid, 'female')).toEqual([{ sex: 'female', ageMin: 50, ageMax: 54, points: 160, value: 666 }]);
+	});
+
+	it('reads decimal-comma values', () => {
+		const grid = tableToGrid(table(`
+			<tr><td rowspan="2">Pont</td><td>&lt;25 év</td></tr>
+			<tr><td>watt/kg</td></tr>
+			<tr><td>160</td><td>3,24</td></tr>`));
+		expect(gridToRows(grid, 'male')).toEqual([{ sex: 'male', ageMin: 0, ageMax: 24, points: 160, value: 3.24 }]);
+	});
 });
