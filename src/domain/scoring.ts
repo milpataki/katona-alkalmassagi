@@ -8,6 +8,35 @@ export function rowsFor(table: ScoreTable, sex: Sex, age: number): ScoreRow[] {
 		.sort((a, b) => b.points - a.points);
 }
 
+/** Results (inclusive; whole reps / seconds) that earn `points`. An open end has no bound. */
+export interface ScoreRange {
+	points: number;
+	min?: number;
+	max?: number;
+}
+
+/**
+ * For every score of a table column, the range of results that earns exactly that score
+ * (the same rule as scoreResult), best score first, ending with the 0-point range.
+ * Scores no result can earn (a threshold equal to a better one) are left out.
+ */
+export function rangesFor(rows: readonly ScoreRow[], higherIsBetter: boolean): ScoreRange[] {
+	const ranges: ScoreRange[] = [];
+	let better: number | undefined; // threshold of the next better score
+	for (const row of rows) {
+		const range: ScoreRange = higherIsBetter
+			? { points: row.points, min: row.value, max: better === undefined ? undefined : better - 1 }
+			: { points: row.points, min: better === undefined ? undefined : better + 1, max: row.value };
+		if (range.min === undefined || range.max === undefined || range.min <= range.max) ranges.push(range);
+		better = row.value;
+	}
+	if (better !== undefined) {
+		const zero: ScoreRange = higherIsBetter ? { points: 0, min: 0, max: better - 1 } : { points: 0, min: better + 1 };
+		if (zero.max === undefined || zero.max >= 0) ranges.push(zero);
+	}
+	return ranges;
+}
+
 /**
  * Points earned for a result: the highest score whose threshold is reached.
  * Returns 0 when the result is below the lowest scored value or is 0 (not performed;

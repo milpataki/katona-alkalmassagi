@@ -2,12 +2,12 @@ import Alert from "react-bootstrap/Alert";
 import Modal from "react-bootstrap/Modal";
 import Table from "react-bootstrap/Table";
 import { getExercise } from "../../domain/exercises";
-import { rowsFor, scoreResult } from "../../domain/scoring";
+import { rangesFor, rowsFor, scoreResult } from "../../domain/scoring";
 import { TRAININGS } from "../../domain/trainings";
 import type { ExerciseId, ExerciseResult, Profile } from "../../domain/types";
 import { useI18n } from "../../i18n/I18nContext";
 import { useScoreTables } from "../../state/ScoreTablesContext";
-import { formatAgeGroup, formatResult } from "../common/format";
+import { formatAgeGroup, formatRange, formatResult } from "../common/format";
 
 interface ScoreTablesViewProps {
     /** The exercise whose table is shown; the panel is hidden when null. */
@@ -104,16 +104,16 @@ function ExerciseTable({ exerciseId, profile, age, latest }: ExerciseTableProps)
                     </tr>
                 </thead>
                 <tbody>
-                    {rows.map((row) => {
-                        const highlight = latestPoints === row.points;
+                    {rangesFor(rows, exercise.higherIsBetter).map((range) => {
+                        const highlight = latestPoints === range.points;
                         return (
                             <tr
-                                key={row.points}
+                                key={range.points}
                                 className={highlight ? "table-primary fw-semibold" : undefined}
                                 aria-current={highlight ? "true" : undefined}
                             >
-                                <td>{formatResult(row.value, exercise.unit, t)}</td>
-                                <td>{row.points}</td>
+                                <td className="text-nowrap">{formatRange(range, exercise.unit, t)}</td>
+                                <td>{range.points}</td>
                             </tr>
                         );
                     })}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { scoreResult } from './scoring';
+import { rangesFor, rowsFor, scoreResult } from './scoring';
 import type { ScoreTable } from './types';
 
 const pushUps: ScoreTable = {
@@ -40,4 +40,38 @@ describe('scoreResult (lower is better)', () => {
 	it('returns 0 when too slow', () => expect(scoreResult(run, 'male', 22, 1300)).toBe(0));
 	it('scores 0 for a zero time (not performed)', () => expect(scoreResult(run, 'male', 22, 0)).toBe(0));
 	it('uses sex-specific rows', () => expect(scoreResult(run, 'female', 22, 900)).toBe(160));
+});
+
+describe('rangesFor', () => {
+	it('gives the reps range of each score (higher is better)', () =>
+		expect(rangesFor(rowsFor(pushUps, 'male', 20), true)).toEqual([
+			{ points: 100, min: 60, max: undefined },
+			{ points: 99, min: 59, max: 59 },
+			{ points: 97, min: 55, max: 58 },
+			{ points: 30, min: 17, max: 54 },
+			{ points: 0, min: 0, max: 16 },
+		]));
+	it('gives the time range of each score (lower is better)', () =>
+		expect(rangesFor(rowsFor(run, 'male', 20), false)).toEqual([
+			{ points: 160, min: undefined, max: 810 },
+			{ points: 60, min: 811, max: 1172 },
+			{ points: 0, min: 1173 },
+		]));
+	it('leaves out scores no result can earn', () =>
+		expect(
+			rangesFor(
+				[
+					{ sex: 'any', ageMin: 0, ageMax: 99, points: 2, value: 5 },
+					{ sex: 'any', ageMin: 0, ageMax: 99, points: 1, value: 5 },
+				],
+				true,
+			).map((r) => r.points),
+		).toEqual([2, 0]));
+	it('agrees with scoreResult', () => {
+		const ranges = rangesFor(rowsFor(pushUps, 'male', 20), true);
+		for (let v = 0; v <= 70; v++) {
+			const r = ranges.find((x) => (x.min ?? -Infinity) <= v && v <= (x.max ?? Infinity));
+			expect(r?.points).toBe(scoreResult(pushUps, 'male', 20, v));
+		}
+	});
 });
