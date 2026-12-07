@@ -1,0 +1,6 @@
+/* Score table modal: two short columns, keep it narrow at every screen width
+   (Bootstrap's modal sizes only apply from 576px up). */
+.score-table-dialog {
+    max-width: min(20rem, calc(100% - 1rem));
+    margin-inline: auto;
+}

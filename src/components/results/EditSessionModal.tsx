@@ -38,7 +38,7 @@ export function EditSessionModal({ session, profile, onSave, onClose }: EditSess
 		return { group, options: allOptions, exerciseId, value: entry?.exerciseId === exerciseId ? entry.value : undefined };
 	});
 
-	const valid = isIsoDate(date) && rows.every((r) => r.exerciseId && r.value !== undefined && r.value > 0);
+	const valid = isIsoDate(date) && rows.every((r) => r.exerciseId && r.value !== undefined && r.value >= 0);
 
 	const save = () => {
 		if (!valid) return;

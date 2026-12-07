@@ -68,7 +68,6 @@ export const en: Dictionary = {
 	'results.title': 'Your results',
 	'results.newTest': 'New test',
 	'nav.editProfile': 'Edit details',
-	'nav.showTables': 'Score tables',
 
 	'nav.account': 'Account',
 	'auth.login': 'Log in',
@@ -104,6 +103,7 @@ export const en: Dictionary = {
 	'chart.description': 'Stacked bar chart: one bar per test, one segment per exercise.',
 
 	'eval.latest': 'Latest test: {date}',
+	'eval.tableHint': 'Click an exercise to see its score table.',
 	'eval.total': 'Total',
 	'eval.minimum': 'min. {min}',
 	'eval.minTotal': 'Required total: {min}',
@@ -122,16 +122,17 @@ export const en: Dictionary = {
 	'sessions.date': 'Date',
 	'sessions.total': 'Total',
 	'sessions.verdict': 'Result',
+	'sessions.rating': 'Rating',
 	'sessions.actions': 'Actions',
 	'sessions.deleteConfirm': 'Delete the test from {date}?',
 
 	'edit.title': 'Edit test',
 	'edit.date': 'Test date',
 
-	'tables.title': 'Score tables',
-	'tables.subtitle': '{training} · {sex} · age {age} ({ageGroup} age group)',
+	'tables.show': 'Score table: {exercise}',
+	'tables.ageGroup': 'Age group: {ageGroup}',
 	'tables.points': 'Points',
-	'tables.required': 'Required result',
+	'tables.required': 'Performance',
 	'tables.noTable': 'There is no score table available for this exercise.',
 	'tables.ageNotCovered': 'The table has no data for this age group.',
 	'tables.yourResult': 'Your latest result: {value} → {points} points',

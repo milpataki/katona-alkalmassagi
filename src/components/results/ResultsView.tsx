@@ -18,16 +18,14 @@ import { SessionList } from './SessionList';
 interface ResultsViewProps {
 	profile: Profile;
 	onNewTest(): void;
-	/** Whether the score tables panel (opened from the app menu) is visible. */
-	showTables: boolean;
-	onHideTables(): void;
 }
 
-export function ResultsView({ profile, onNewTest, showTables, onHideTables }: ResultsViewProps) {
+export function ResultsView({ profile, onNewTest }: ResultsViewProps) {
 	const { t, formatDate } = useI18n();
 	const { sessions, updateSession, deleteSession } = useAppState();
 	const evaluated = useEvaluations(profile, sessions);
 	const [editing, setEditing] = useState<TestSession | null>(null);
+	const [tableFor, setTableFor] = useState<ExerciseId | null>(null);
 
 	const training = TRAININGS[profile.trainingId];
 	const latest = evaluated.at(-1);
@@ -74,7 +72,7 @@ export function ResultsView({ profile, onNewTest, showTables, onHideTables }: Re
 							</Card>
 						</Col>
 						<Col lg={4}>
-							<EvaluationSummary latest={latest} training={training} />
+							<EvaluationSummary latest={latest} training={training} onShowTable={setTableFor} />
 						</Col>
 					</Row>
 					<Card>
@@ -97,8 +95,8 @@ export function ResultsView({ profile, onNewTest, showTables, onHideTables }: Re
 			)}
 
 			<ScoreTablesView
-				show={showTables}
-				onHide={onHideTables}
+				exerciseId={tableFor}
+				onHide={() => setTableFor(null)}
 				profile={profile}
 				age={scoringAge}
 				latestResults={latestResults}

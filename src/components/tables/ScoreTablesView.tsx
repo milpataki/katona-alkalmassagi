@@ -1,116 +1,124 @@
-import Alert from 'react-bootstrap/Alert';
-import Offcanvas from 'react-bootstrap/Offcanvas';
-import Table from 'react-bootstrap/Table';
-import { getExercise } from '../../domain/exercises';
-import { rowsFor, scoreResult } from '../../domain/scoring';
-import { TRAININGS } from '../../domain/trainings';
-import { EXERCISE_GROUPS, type ExerciseId, type ExerciseResult, type Profile } from '../../domain/types';
-import { useI18n } from '../../i18n/I18nContext';
-import { useScoreTables } from '../../state/ScoreTablesContext';
-import { formatAgeGroup, formatResult } from '../common/format';
+import Alert from "react-bootstrap/Alert";
+import Modal from "react-bootstrap/Modal";
+import Table from "react-bootstrap/Table";
+import { getExercise } from "../../domain/exercises";
+import { rangesFor, rowsFor, scoreResult } from "../../domain/scoring";
+import { TRAININGS } from "../../domain/trainings";
+import type { ExerciseId, ExerciseResult, Profile } from "../../domain/types";
+import { useI18n } from "../../i18n/I18nContext";
+import { useScoreTables } from "../../state/ScoreTablesContext";
+import { formatAgeGroup, formatRange, formatResult } from "../common/format";
 
 interface ScoreTablesViewProps {
-	show: boolean;
-	onHide(): void;
-	profile: Profile;
-	age: number;
-	/** Latest result per exercise, highlighted in its table. */
-	latestResults: ReadonlyMap<ExerciseId, ExerciseResult>;
+    /** The exercise whose table is shown; the panel is hidden when null. */
+    exerciseId: ExerciseId | null;
+    onHide(): void;
+    profile: Profile;
+    age: number;
+    /** Latest result per exercise, highlighted in its table. */
+    latestResults: ReadonlyMap<ExerciseId, ExerciseResult>;
 }
 
-/** Score tables of the chosen training, narrowed to the user's sex and age group. */
-export function ScoreTablesView({ show, onHide, profile, age, latestResults }: ScoreTablesViewProps) {
-	const { t } = useI18n();
-	const tables = useScoreTables();
-	const training = TRAININGS[profile.trainingId];
+/** Score table of one exercise, narrowed to the user's sex and age group. */
+export function ScoreTablesView({ exerciseId, onHide, profile, age, latestResults }: ScoreTablesViewProps) {
+    const { t } = useI18n();
+    const tables = useScoreTables();
+    const training = TRAININGS[profile.trainingId];
+    const table = exerciseId ? tables.get(exerciseId) : undefined;
+    const rows = table ? rowsFor(table, profile.sex, age) : [];
+    const ageGroup = rows.length ? formatAgeGroup(rows[0].ageMin, rows[0].ageMax) : "–";
 
-	const exerciseIds = [...new Set(EXERCISE_GROUPS.flatMap((g) => training.availableExercises(g, profile.sex, age)))];
-	const firstRows = exerciseIds.map((id) => tables.get(id)).flatMap((tbl) => (tbl ? rowsFor(tbl, profile.sex, age) : []));
-	const ageGroup = firstRows.length ? formatAgeGroup(firstRows[0].ageMin, firstRows[0].ageMax) : '–';
-
-	return (
-		<Offcanvas show={show} onHide={onHide} placement="end" style={{ width: 'min(100vw, 30rem)' }}>
-			<Offcanvas.Header closeButton closeLabel={t('common.close')}>
-				<div>
-					<Offcanvas.Title as="h2" className="h5">{t('tables.title')}</Offcanvas.Title>
-					<small className="text-body-secondary">
-						{t('tables.subtitle', {
-							training: t(`training.${training.id}`),
-							sex: t(`sex.${profile.sex}`),
-							age,
-							ageGroup,
-						})}
-					</small>
-				</div>
-			</Offcanvas.Header>
-			<Offcanvas.Body>
-				{EXERCISE_GROUPS.map((group) => (
-					<section key={group} className="mb-4">
-						<h3 className="h6 text-uppercase text-body-secondary border-bottom pb-1">{t(`group.${group}`)}</h3>
-						{training.availableExercises(group, profile.sex, age).map((id) => (
-							<ExerciseTable key={id} exerciseId={id} profile={profile} age={age} latest={latestResults.get(id)} />
-						))}
-					</section>
-				))}
-			</Offcanvas.Body>
-		</Offcanvas>
-	);
+    return (
+        <Modal show={exerciseId !== null} onHide={onHide} centered scrollable dialogClassName="score-table-dialog">
+            {exerciseId && (
+                <>
+                    <Modal.Header closeButton closeLabel={t("common.close")}>
+                        <Modal.Title as="h2" className="h5">
+                            {t(`exercise.${exerciseId}`)}
+                        </Modal.Title>
+                    </Modal.Header>
+                    <Modal.Body>
+                        <div className="small text-body-secondary mt-1">
+                            <ul>
+                                <li>{t(`training.${training.id}`)}</li>
+                                <li>{t(`sex.${profile.sex}`)}</li>
+                                <li>{t("tables.ageGroup", { ageGroup })}</li>
+                            </ul>
+                        </div>
+                        <ExerciseTable
+                            exerciseId={exerciseId}
+                            profile={profile}
+                            age={age}
+                            latest={latestResults.get(exerciseId)}
+                        />
+                    </Modal.Body>
+                </>
+            )}
+        </Modal>
+    );
 }
 
 interface ExerciseTableProps {
-	exerciseId: ExerciseId;
-	profile: Profile;
-	age: number;
-	latest?: ExerciseResult;
+    exerciseId: ExerciseId;
+    profile: Profile;
+    age: number;
+    latest?: ExerciseResult;
 }
 
 function ExerciseTable({ exerciseId, profile, age, latest }: ExerciseTableProps) {
-	const { t } = useI18n();
-	const tables = useScoreTables();
-	const exercise = getExercise(exerciseId);
-	const table = tables.get(exerciseId);
-	const rows = table ? rowsFor(table, profile.sex, age) : [];
-	const latestPoints = latest ? scoreResult(table, profile.sex, age, latest.value) : null;
+    const { t } = useI18n();
+    const tables = useScoreTables();
+    const exercise = getExercise(exerciseId);
+    const table = tables.get(exerciseId);
+    const rows = table ? rowsFor(table, profile.sex, age) : [];
+    const latestPoints = latest ? scoreResult(table, profile.sex, age, latest.value) : null;
 
-	return (
-		<details className="mb-2" open={latest !== undefined}>
-			<summary className="fw-semibold py-1">{t(`exercise.${exerciseId}`)}</summary>
-			{!table ? (
-				<Alert variant="warning" className="py-2 small mt-2">{t('tables.noTable')}</Alert>
-			) : rows.length === 0 ? (
-				<Alert variant="warning" className="py-2 small mt-2">{t('tables.ageNotCovered')}</Alert>
-			) : (
-				<>
-					{latest && latestPoints !== null && (
-						<p className="small mt-2 mb-1">
-							{t('tables.yourResult', { value: formatResult(latest.value, exercise.unit, t), points: latestPoints })}
-						</p>
-					)}
-					<Table size="sm" striped className="small mb-0 mt-2">
-						<thead>
-							<tr>
-								<th scope="col">{t('tables.points')}</th>
-								<th scope="col">{t('tables.required')}</th>
-							</tr>
-						</thead>
-						<tbody>
-							{rows.map((row) => {
-								const highlight = latestPoints === row.points;
-								return (
-									<tr key={row.points} className={highlight ? 'table-primary fw-semibold' : undefined}
-										aria-current={highlight ? 'true' : undefined}>
-										<td>{row.points}</td>
-										<td>
-											{exercise.higherIsBetter ? '≥ ' : '≤ '}
-											{formatResult(row.value, exercise.unit, t)}
-										</td>
-									</tr>
-								);
-							})}
-						</tbody>
-					</Table>
-				</>
-			)}
-		</details>
-	);
+    if (!table)
+        return (
+            <Alert variant="warning" className="py-2 small">
+                {t("tables.noTable")}
+            </Alert>
+        );
+    if (rows.length === 0)
+        return (
+            <Alert variant="warning" className="py-2 small">
+                {t("tables.ageNotCovered")}
+            </Alert>
+        );
+
+    return (
+        <>
+            {latest && latestPoints !== null && (
+                <p className="small mb-2 text-center">
+                    {t("tables.yourResult", {
+                        value: formatResult(latest.value, exercise.unit, t),
+                        points: latestPoints,
+                    })}
+                </p>
+            )}
+            <Table size="sm" striped className="small mb-0 text-center w-75 mx-auto" style={{ tableLayout: "fixed" }}>
+                <thead>
+                    <tr>
+                        <th scope="col">{t("tables.required")}</th>
+                        <th scope="col">{t("tables.points")}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {rangesFor(rows, exercise.higherIsBetter).map((range) => {
+                        const highlight = latestPoints === range.points;
+                        return (
+                            <tr
+                                key={range.points}
+                                className={highlight ? "table-primary fw-semibold" : undefined}
+                                aria-current={highlight ? "true" : undefined}
+                            >
+                                <td className="text-nowrap">{formatRange(range, exercise.unit, t)}</td>
+                                <td>{range.points}</td>
+                            </tr>
+                        );
+                    })}
+                </tbody>
+            </Table>
+        </>
+    );
 }

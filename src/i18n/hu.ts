@@ -68,7 +68,6 @@ export const hu = {
 	'results.title': 'Eredményeid',
 	'results.newTest': 'Új felmérés',
 	'nav.editProfile': 'Adatok módosítása',
-	'nav.showTables': 'Ponttáblázatok',
 
 	'nav.account': 'Fiók',
 	'auth.login': 'Bejelentkezés',
@@ -104,6 +103,7 @@ export const hu = {
 	'chart.description': 'Halmozott oszlopdiagram, felmérésenként egy oszlop, mozgásformánként egy szakasz.',
 
 	'eval.latest': 'Legutóbbi felmérés: {date}',
+	'eval.tableHint': 'Kattints egy gyakorlatra a ponttáblázatáért.',
 	'eval.total': 'Összpontszám',
 	'eval.minimum': 'min. {min}',
 	'eval.minTotal': 'Szükséges összesen: {min}',
@@ -122,16 +122,17 @@ export const hu = {
 	'sessions.date': 'Dátum',
 	'sessions.total': 'Összesen',
 	'sessions.verdict': 'Eredmény',
+	'sessions.rating': 'Minősítés',
 	'sessions.actions': 'Műveletek',
 	'sessions.deleteConfirm': 'Biztosan törlöd a(z) {date} napi felmérést?',
 
 	'edit.title': 'Felmérés szerkesztése',
 	'edit.date': 'Felmérés dátuma',
 
-	'tables.title': 'Ponttáblázatok',
-	'tables.subtitle': '{training} · {sex} · {age} éves ({ageGroup} korcsoport)',
+	'tables.show': 'Ponttáblázat: {exercise}',
+	'tables.ageGroup': 'Korcsoport: {ageGroup}',
 	'tables.points': 'Pont',
-	'tables.required': 'Szükséges teljesítmény',
+	'tables.required': 'Teljesítmény',
 	'tables.noTable': 'Ehhez a mozgásformához nincs elérhető ponttáblázat.',
 	'tables.ageNotCovered': 'A táblázat nem tartalmaz adatot erre a korcsoportra.',
 	'tables.yourResult': 'A legutóbbi eredményed: {value} → {points} pont',
