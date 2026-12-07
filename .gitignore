@@ -22,3 +22,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Secrets and Supabase CLI state
+.env
+supabase/.env
+supabase/.temp
+supabase/.branches

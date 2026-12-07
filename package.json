@@ -10,6 +10,7 @@
 		"data:parse": "node scripts/parse-score-tables.ts"
 	},
 	"dependencies": {
+		"@supabase/supabase-js": "^2.120.0",
 		"@vscode/codicons": "^0.0.46-24",
 		"bootstrap": "^5.3.9",
 		"chart.js": "^4.6.3",

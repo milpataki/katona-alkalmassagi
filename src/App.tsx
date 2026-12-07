@@ -1,10 +1,11 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import Container from 'react-bootstrap/Container';
-import { newId } from './components/common/format';
+import { PasskeyPrompt } from './components/auth/PasskeyPrompt';
 import { AppNavbar } from './components/layout/AppNavbar';
 import { ResultsView } from './components/results/ResultsView';
 import { Wizard, type WizardResult } from './components/wizard/Wizard';
 import type { WizardMode } from './components/wizard/wizardModel';
+import { newId } from './domain/id';
 import { useI18n } from './i18n/I18nContext';
 import { useAppState } from './state/AppStateContext';
 import { ScoreTablesProvider } from './state/ScoreTablesContext';
@@ -19,6 +20,12 @@ export function App() {
 	);
 
 	const [showTables, setShowTables] = useState(false);
+
+	// A profile can arrive later, from the account after logging in: leave the first-run wizard then.
+	useEffect(() => {
+		if (profile && view.kind === 'wizard' && view.mode === 'full') setView({ kind: 'results' });
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [profile]);
 
 	const editProfile = () => setView({ kind: 'wizard', mode: 'profile' });
 	// Profile actions only from the results view: the wizard asks the profile questions itself.
@@ -55,6 +62,7 @@ export function App() {
 						/>
 					)}
 				</ScoreTablesProvider>
+				<PasskeyPrompt />
 				<footer className="mt-5 small text-body-secondary">{t('app.source')}</footer>
 			</Container>
 		</>
