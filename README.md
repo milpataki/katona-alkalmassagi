@@ -16,12 +16,12 @@ Logging in is optional. Without an account, data stays in this browser. With an 
 
 ## Scripts
 
-| Command | What it does |
-|---|---|
-| `npm run dev` | Starts the dev server at http://localhost:5173/ |
-| `npm run build` | Builds for production into `dist/` |
-| `npm test` | Runs the unit tests (Vitest) |
-| `npm run typecheck` | Runs `tsc --noEmit` |
+| Command              | What it does                                                               |
+| -------------------- | -------------------------------------------------------------------------- |
+| `npm run dev`        | Starts the dev server at http://localhost:5173/                            |
+| `npm run build`      | Builds for production into `dist/`                                         |
+| `npm test`           | Runs the unit tests (Vitest)                                               |
+| `npm run typecheck`  | Runs `tsc --noEmit`                                                        |
 | `npm run data:parse` | Regenerates `public/data/*.csv` from `input/2_2024_HVKF_utasitas2.njt.htm` |
 
 ## Data pipeline
@@ -33,10 +33,10 @@ Logging in is optional. Without an account, data stays in this browser. With an 
 - It finds every table of Annex 2 by the heading above it, such as "1.1. Ütemezett fekvőtámasz…". Tables in other annexes are ignored.
 - It expands `colspan`/`rowspan` cells, merges minute/second column pairs into seconds, and reads decimal-comma values.
 - It writes one CSV per exercise to `public/data/`, merging the men's and women's tables:
-  - `pushUp`, `kneePushUp`, `pullUp`
-  - `sitUp`, `scapulaRaise`, `plank`
-  - `run3200`, `run2000`, `walk1600`, `swim400`
-  - `bikeErgometer`
+    - `pushUp`, `kneePushUp`, `pullUp`
+    - `sitUp`, `scapulaRaise`, `plank`
+    - `run3200`, `run2000`, `walk1600`, `swim400`
+    - `bikeErgometer`
 
 The app fetches these CSVs at startup.
 
@@ -53,7 +53,7 @@ To add a table, add its heading to `TABLE_SPECS` in the script and a `dataFile` 
 
 ## Account and sync (Supabase)
 
-Login and sync are on only when `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` are set (see `.env.example`). Without them the Log in button is hidden and the app works offline as before.
+Login and sync are on only when `VITE_PUBLIC_SUPABASE_URL` and `VITE_PUBLIC_SUPABASE_PUBLISHABLE_KEY` are set (see `.env.example`). Without them the Log in button is hidden and the app works offline as before.
 
 - **Email login:** `signInWithOtp` (PKCE). The link returns to the app's base URL.
 - **Passkeys:** supabase-js native passkeys. After an email login the app offers to save one if the account has none; "Not now" is remembered per account in this browser. The menu also has "Add a passkey".
@@ -94,12 +94,12 @@ src/
 
 ## Rules encoded
 
-| Assessment | Exercises | Pass rule |
-|---|---|---|
-| F1 – Applicant | 2000 m run, push-up (men) or knee push-up (women), lapockaemelés | endurance ≥ 60, the other two ≥ 30 each |
-| F1 – Officer basic training | same as F1 | total ≥ 220 (2. § (6)) |
+| Assessment                             | Exercises                                                                                                                              | Pass rule                                                                                            |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| F1 – Applicant                         | 2000 m run, push-up (men) or knee push-up (women), lapockaemelés                                                                       | endurance ≥ 60, the other two ≥ 30 each                                                              |
+| F1 – Officer basic training            | same as F1                                                                                                                             | total ≥ 220 (2. § (6))                                                                               |
 | F2 – Professional / contract personnel | endurance by age (≤ 44: 3200 m; 45–49: 2000 m; 50+: 2000 m run, 1600 m march or 400 m swim), one upper-body and one trunk-leg exercise | 60 / 30 / 30 minimums and total ≥ 220 ("Megfelelő"); "jó" from 280, "kiváló" from 330 (6. melléklet) |
-| Reserve assessment | same as F2 | no minimum points: results are scored, the verdict is "no minimum" instead of pass/fail |
+| Reserve assessment                     | same as F2                                                                                                                             | no minimum points: results are scored, the verdict is "no minimum" instead of pass/fail              |
 
 Age is the age reached in the calendar year of the test ("tárgyévben betöltött"). A result between two table values scores the lower value it reaches.
 
