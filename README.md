@@ -10,7 +10,9 @@ The app works as a wizard and asks one question at a time:
 4. Test date
 5. Results, one exercise group per step
 
-It scores the results with the official tables and shows every saved test as a stacked bar chart. Saved tests can be edited or deleted. The menu holds the score tables for your sex and age group, profile editing, the language switch (Hungarian / English) and the light / dark theme, which follows the system until one is chosen.
+It scores the results with the official tables and shows every saved test as a stacked bar chart. Saved tests can be edited or deleted. The menu holds the score tables for your sex and age group, profile editing, and the language switch (Hungarian / English). The light / dark theme button sits in the top bar, next to the menu; the theme follows the system until one is chosen.
+
+Logging in is optional. Without an account, data stays in this browser. With an account, data is saved to Supabase and is available in every browser. The first login uses a one-time link sent by email; after that the app offers to save a passkey, and later logins can use either the passkey or an email link.
 
 ## Scripts
 
@@ -49,16 +51,45 @@ any,0,24,100,60
 
 To add a table, add its heading to `TABLE_SPECS` in the script and a `dataFile` entry in `src/domain/exercises.ts`.
 
+## Account and sync (Supabase)
+
+Login and sync are on only when `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` are set (see `.env.example`). Without them the Log in button is hidden and the app works offline as before.
+
+- **Email login:** `signInWithOtp` (PKCE). The link returns to the app's base URL.
+- **Passkeys:** supabase-js native passkeys. After an email login the app offers to save one if the account has none; "Not now" is remembered per account in this browser. The menu also has "Add a passkey".
+- **Data:** tables `profiles` and `test_sessions` (`supabase/migrations/`), with row-level security so each user reads and writes only their own rows.
+- **Sync:** localStorage is always the cache. At login, the account's profile wins; tests from both sides are combined, and tests only in this browser are uploaded. While logged in, each change is also written to the account. Logging out clears the data from this browser.
+
+### Local development
+
+Requires Docker.
+
+```sh
+npx supabase start       # API :54321, Studio :54323, Mailpit (email inbox) :54324
+```
+
+Copy `.env.example` to `.env.local` and fill in the API URL and publishable key printed by `supabase start`, then restart `npm run dev`. Login emails arrive in Mailpit at http://127.0.0.1:54324. Passkeys work at http://localhost:5173 (not at 127.0.0.1, because the passkey relying party is `localhost`).
+
+### Hosted project
+
+1. Create a project at supabase.com, then `npx supabase link --project-ref <ref>` and `npx supabase db push`.
+2. In `supabase/config.jsonc`, set `auth.site_url`, `additional_redirect_urls` and the `webauthn` `rp_id` / `rp_origins` to the production domain.
+3. Copy `supabase/.env.example` to `supabase/.env`, fill in the SMTP settings, set `auth.email.smtp.enabled` to `true`, and run `npx supabase config push`.
+4. Build the app with the project's URL and publishable key in the environment.
+
+Supabase passkeys are a beta feature.
+
 ## Architecture
 
 ```
 src/
   domain/      pure business logic, no UI: exercises, training rules, age, scoring, evaluation (+ tests)
-  data/        infrastructure: CSV parsing, score table loading, versioned localStorage
+  auth/        Supabase auth context: email link, passkeys
+  data/        infrastructure: CSV parsing, score table loading, versioned localStorage, Supabase client, remote repository, sync merge
   state/       app state (reducer + context), score table provider, evaluation hook
   i18n/        typed dictionaries (hu is the source; en must match its keys) + provider
-  theme/       light / dark / system theme (Bootstrap data-bs-theme)
-  components/  UI by purpose: layout/, wizard/, results/, tables/, common/
+  theme/       light / dark theme (Bootstrap data-bs-theme)
+  components/  UI by purpose: layout/, auth/, wizard/, results/, tables/, common/
 ```
 
 ## Rules encoded

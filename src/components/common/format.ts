@@ -24,8 +24,3 @@ export function formatResult(value: number, unit: Unit, t: Translate): string {
 export function formatAgeGroup(ageMin: number, ageMax: number): string {
 	return ageMin === 0 ? `<${ageMax + 1}` : `${ageMin}–${ageMax}`;
 }
-
-export const newId = (): string =>
-	typeof crypto !== 'undefined' && 'randomUUID' in crypto
-		? crypto.randomUUID()
-		: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;

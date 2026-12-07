@@ -1,5 +1,5 @@
 /** Name of a VS Code codicon, e.g. "edit" or "trash" (see @vscode/codicons). */
-export type IconName = 'edit' | 'trash';
+export type IconName = 'edit' | 'trash' | 'color-mode';
 
 /**
  * Decorative codicon glyph. Hidden from assistive technology: the surrounding
