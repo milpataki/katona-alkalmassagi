@@ -7,9 +7,8 @@ export const en: Dictionary = {
 	'nav.menu': 'Menu',
 	'nav.openMenu': 'Open menu',
 	'nav.language': 'Language',
-	'nav.theme': 'Theme',
-	'theme.light': 'Light',
-	'theme.dark': 'Dark',
+	'theme.switchTo.light': 'Switch to light theme',
+	'theme.switchTo.dark': 'Switch to dark theme',
 
 	'common.next': 'Next',
 	'common.back': 'Back',

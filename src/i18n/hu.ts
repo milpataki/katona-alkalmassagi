@@ -7,9 +7,8 @@ export const hu = {
 	'nav.menu': 'Menü',
 	'nav.openMenu': 'Menü megnyitása',
 	'nav.language': 'Nyelv',
-	'nav.theme': 'Téma',
-	'theme.light': 'Világos',
-	'theme.dark': 'Sötét',
+	'theme.switchTo.light': 'Váltás világos témára',
+	'theme.switchTo.dark': 'Váltás sötét témára',
 
 	'common.next': 'Tovább',
 	'common.back': 'Vissza',

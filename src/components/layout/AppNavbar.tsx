@@ -32,16 +32,19 @@ export function AppNavbar({ onEditProfile, onShowTables }: AppNavbarProps) {
 		<Navbar expand={false} className="border-bottom bg-body-tertiary mb-4">
 			<Container>
 				<Navbar.Brand as="h1" className="h5 mb-0">{t('app.title')}</Navbar.Brand>
-				<Button
-					variant="outline-secondary"
-					className="navbar-toggler"
-					aria-label={t('nav.openMenu')}
-					aria-controls="app-menu"
-					aria-expanded={open}
-					onClick={() => setOpen(true)}
-				>
-					<span className="navbar-toggler-icon" />
-				</Button>
+				<div className="d-flex align-items-center gap-2">
+					<ThemeSwitcher />
+					<Button
+						variant="outline-secondary"
+						className="navbar-toggler"
+						aria-label={t('nav.openMenu')}
+						aria-controls="app-menu"
+						aria-expanded={open}
+						onClick={() => setOpen(true)}
+					>
+						<span className="navbar-toggler-icon" />
+					</Button>
+				</div>
 			</Container>
 
 			<Offcanvas id="app-menu" show={open} onHide={() => setOpen(false)} placement="end" aria-labelledby="app-menu-title">
@@ -63,10 +66,6 @@ export function AppNavbar({ onEditProfile, onShowTables }: AppNavbarProps) {
 					<section>
 						<h3 className="h6 text-body-secondary">{t('nav.language')}</h3>
 						<LanguageSwitcher />
-					</section>
-					<section>
-						<h3 className="h6 text-body-secondary">{t('nav.theme')}</h3>
-						<ThemeSwitcher />
 					</section>
 				</Offcanvas.Body>
 			</Offcanvas>
