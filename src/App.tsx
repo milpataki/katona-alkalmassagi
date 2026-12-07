@@ -19,8 +19,6 @@ export function App() {
 		profile ? { kind: 'results' } : { kind: 'wizard', mode: 'full' },
 	);
 
-	const [showTables, setShowTables] = useState(false);
-
 	// A profile can arrive later, from the account after logging in: leave the first-run wizard then.
 	useEffect(() => {
 		if (profile && view.kind === 'wizard' && view.mode === 'full') setView({ kind: 'results' });
@@ -39,10 +37,7 @@ export function App() {
 
 	return (
 		<>
-			<AppNavbar
-				onEditProfile={onResults ? editProfile : undefined}
-				onShowTables={onResults ? () => setShowTables(true) : undefined}
-			/>
+			<AppNavbar onEditProfile={onResults ? editProfile : undefined} />
 			<Container as="main" className="pb-5">
 				<ScoreTablesProvider>
 					{view.kind === 'wizard' || !profile ? (
@@ -57,8 +52,6 @@ export function App() {
 						<ResultsView
 							profile={profile}
 							onNewTest={() => setView({ kind: 'wizard', mode: 'test' })}
-							showTables={showTables}
-							onHideTables={() => setShowTables(false)}
 						/>
 					)}
 				</ScoreTablesProvider>

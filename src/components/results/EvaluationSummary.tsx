@@ -3,7 +3,7 @@ import Card from 'react-bootstrap/Card';
 import ListGroup from 'react-bootstrap/ListGroup';
 import { getExercise } from '../../domain/exercises';
 import type { Training } from '../../domain/trainings';
-import { EXERCISE_GROUPS } from '../../domain/types';
+import { EXERCISE_GROUPS, type ExerciseId } from '../../domain/types';
 import { useI18n } from '../../i18n/I18nContext';
 import type { EvaluatedSession } from '../../state/useEvaluations';
 import { formatResult } from '../common/format';
@@ -12,22 +12,24 @@ import { VerdictBadge } from './VerdictBadge';
 interface EvaluationSummaryProps {
 	latest: EvaluatedSession;
 	training: Training;
+	/** Opens the score table of an exercise. */
+	onShowTable(exerciseId: ExerciseId): void;
 }
 
 /** Verdict, rating and per-group breakdown of the most recent test. */
-export function EvaluationSummary({ latest, training }: EvaluationSummaryProps) {
+export function EvaluationSummary({ latest, training, onShowTable }: EvaluationSummaryProps) {
 	const { t, formatDate } = useI18n();
 	const { evaluation, session } = latest;
 	const { rules } = training;
 
 	return (
 		<Card className="h-100">
-			<Card.Header className="d-flex justify-content-between align-items-center flex-wrap gap-2">
-				<span>{t('eval.latest', { date: formatDate(session.date) })}</span>
-				<span className="d-flex gap-2">
+			<Card.Header>
+				<div className="d-flex justify-content-between align-items-center flex-wrap gap-2">
+					<span>{t('eval.latest', { date: formatDate(session.date) })}</span>
 					<VerdictBadge verdict={evaluation.verdict} />
-					{evaluation.rating && <Badge bg="info" text="dark">{t(`eval.rating.${evaluation.rating}`)}</Badge>}
-				</span>
+				</div>
+				<small className="text-body-secondary">{t('eval.tableHint')}</small>
 			</Card.Header>
 			<ListGroup variant="flush">
 				{EXERCISE_GROUPS.map((group) => {
@@ -35,7 +37,17 @@ export function EvaluationSummary({ latest, training }: EvaluationSummaryProps) 
 					const min = rules.groupMinimums[group];
 					const failed = evaluation.failedGroups.includes(group);
 					return (
-						<ListGroup.Item key={group} className="d-flex justify-content-between gap-3">
+						<ListGroup.Item
+							key={group}
+							className="d-flex justify-content-between gap-3 text-start"
+							{...(result && {
+								action: true,
+								as: 'button',
+								type: 'button',
+								title: t('tables.show', { exercise: t(`exercise.${result.exerciseId}`) }),
+								onClick: () => onShowTable(result.exerciseId),
+							})}
+						>
 							<div>
 								<div className="fw-semibold">{t(`group.${group}`)}</div>
 								<small className="text-body-secondary">
@@ -57,15 +69,17 @@ export function EvaluationSummary({ latest, training }: EvaluationSummaryProps) 
 				})}
 				<ListGroup.Item className="d-flex justify-content-between">
 					<span className="fw-semibold">{t('eval.total')}</span>
-					<span className="text-end">
-						<span className="fw-bold">{evaluation.total} {t('common.points')}</span>
-						{rules.minTotal !== undefined && (
-							<>
-								<br />
-								<small className="text-body-secondary">{t('eval.minTotal', { min: rules.minTotal })}</small>
-							</>
+					<div className="text-end">
+						<div className="fw-bold">{evaluation.total} {t('common.points')}</div>
+						{evaluation.rating && (
+							<Badge bg="info" text="dark" className="my-1">{t(`eval.rating.${evaluation.rating}`)}</Badge>
 						)}
-					</span>
+						{rules.minTotal !== undefined && (
+							<div>
+								<small className="text-body-secondary">{t('eval.minTotal', { min: rules.minTotal })}</small>
+							</div>
+						)}
+					</div>
 				</ListGroup.Item>
 			</ListGroup>
 		</Card>

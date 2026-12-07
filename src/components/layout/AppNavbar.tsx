@@ -12,12 +12,10 @@ import { ThemeSwitcher } from './ThemeSwitcher';
 interface AppNavbarProps {
 	/** Opens the profile editor; the menu item is hidden when undefined (e.g. no profile yet). */
 	onEditProfile?(): void;
-	/** Opens the score tables; the menu item is hidden when undefined. */
-	onShowTables?(): void;
 }
 
 /** Top bar with a hamburger menu holding the settings. */
-export function AppNavbar({ onEditProfile, onShowTables }: AppNavbarProps) {
+export function AppNavbar({ onEditProfile }: AppNavbarProps) {
 	const { t } = useI18n();
 	const [open, setOpen] = useState(false);
 	const [loginOpen, setLoginOpen] = useState(false);
@@ -56,11 +54,6 @@ export function AppNavbar({ onEditProfile, onShowTables }: AppNavbarProps) {
 					{onEditProfile && (
 						<Button variant="outline-primary" onClick={closeThen(onEditProfile)}>
 							{t('nav.editProfile')}
-						</Button>
-					)}
-					{onShowTables && (
-						<Button variant="outline-primary" onClick={closeThen(onShowTables)}>
-							{t('nav.showTables')}
 						</Button>
 					)}
 					<section>

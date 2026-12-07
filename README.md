@@ -10,7 +10,7 @@ The app works as a wizard and asks one question at a time:
 4. Test date
 5. Results, one exercise group per step
 
-It scores the results with the official tables and shows every saved test as a stacked bar chart. Saved tests can be edited or deleted. The menu holds the score tables for your sex and age group, profile editing, and the language switch (Hungarian / English). The light / dark theme button sits in the top bar, next to the menu; the theme follows the system until one is chosen.
+It scores the results with the official tables and shows every saved test as a stacked bar chart. Saved tests can be edited or deleted. Clicking an exercise of the latest test opens its score table for your sex and age group. The menu holds profile editing and the language switch (Hungarian / English). The light / dark theme button sits in the top bar, next to the menu; the theme follows the system until one is chosen.
 
 Logging in is optional. Without an account, data stays in this browser. With an account, data is saved to Supabase and is available in every browser. The first login uses a one-time link sent by email; after that the app offers to save a passkey, and later logins can use either the passkey or an email link.
 
