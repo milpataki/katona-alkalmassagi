@@ -88,7 +88,7 @@ export function isStepComplete(step: WizardStep, draft: WizardDraft): boolean {
 			return !!draft.testDate;
 		case 'exercise': {
 			const value = groupValue(draft, step.group);
-			return selectedExercise(draft, step.group) !== undefined && value !== undefined && value > 0;
+			return selectedExercise(draft, step.group) !== undefined && value !== undefined && value >= 0;
 		}
 	}
 }

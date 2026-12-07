@@ -28,6 +28,7 @@ describe('scoreResult (higher is better)', () => {
 	it('rounds down between values and skips empty cells', () => expect(scoreResult(pushUps, 'male', 20, 57)).toBe(97));
 	it('caps at the best score', () => expect(scoreResult(pushUps, 'male', 20, 80)).toBe(100));
 	it('returns 0 below the lowest value', () => expect(scoreResult(pushUps, 'male', 20, 10)).toBe(0));
+	it('scores 0 for zero reps', () => expect(scoreResult(pushUps, 'male', 20, 0)).toBe(0));
 	it('uses the age group column', () => expect(scoreResult(pushUps, 'male', 26, 58)).toBe(100));
 	it('returns null without a table', () => expect(scoreResult(undefined, 'male', 20, 10)).toBeNull());
 	it('returns null when the age is not covered', () => expect(scoreResult(pushUps, 'male', 70, 50)).toBeNull());
@@ -37,5 +38,6 @@ describe('scoreResult (lower is better)', () => {
 	it('scores a fast time', () => expect(scoreResult(run, 'male', 22, 800)).toBe(160));
 	it('rounds to the next slower threshold', () => expect(scoreResult(run, 'male', 22, 1000)).toBe(60));
 	it('returns 0 when too slow', () => expect(scoreResult(run, 'male', 22, 1300)).toBe(0));
+	it('scores 0 for a zero time (not performed)', () => expect(scoreResult(run, 'male', 22, 0)).toBe(0));
 	it('uses sex-specific rows', () => expect(scoreResult(run, 'female', 22, 900)).toBe(160));
 });
