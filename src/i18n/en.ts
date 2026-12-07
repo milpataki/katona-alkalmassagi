@@ -122,6 +122,7 @@ export const en: Dictionary = {
 	'sessions.date': 'Date',
 	'sessions.total': 'Total',
 	'sessions.verdict': 'Result',
+	'sessions.rating': 'Rating',
 	'sessions.actions': 'Actions',
 	'sessions.deleteConfirm': 'Delete the test from {date}?',
 

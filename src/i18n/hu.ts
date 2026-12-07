@@ -122,6 +122,7 @@ export const hu = {
 	'sessions.date': 'Dátum',
 	'sessions.total': 'Összesen',
 	'sessions.verdict': 'Eredmény',
+	'sessions.rating': 'Minősítés',
 	'sessions.actions': 'Műveletek',
 	'sessions.deleteConfirm': 'Biztosan törlöd a(z) {date} napi felmérést?',
 

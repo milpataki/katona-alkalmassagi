@@ -1,11 +1,10 @@
 import Button from 'react-bootstrap/Button';
 import Table from 'react-bootstrap/Table';
-import { getExercise } from '../../domain/exercises';
-import { EXERCISE_GROUPS, type TestSession } from '../../domain/types';
+import type { TestSession } from '../../domain/types';
 import { useI18n } from '../../i18n/I18nContext';
 import type { EvaluatedSession } from '../../state/useEvaluations';
-import { formatResult } from '../common/format';
 import { Icon } from '../common/Icon';
+import { RatingStars } from './RatingStars';
 import { VerdictBadge } from './VerdictBadge';
 
 interface SessionListProps {
@@ -17,38 +16,32 @@ interface SessionListProps {
 /** Table view of all saved tests (also the accessible alternative to the chart). */
 export function SessionList({ evaluated, onEdit, onDelete }: SessionListProps) {
 	const { t, formatDate } = useI18n();
+	// Only trainings with rating levels (F2) get the column.
+	const showRating = evaluated.some(({ evaluation }) => evaluation.rating !== null);
 
 	return (
-		<Table responsive hover size="sm" className="align-middle mb-0">
+		<Table responsive hover size="sm" className="mb-0 text-center">
 			<thead>
 				<tr>
 					<th scope="col">{t('sessions.date')}</th>
-					{EXERCISE_GROUPS.map((group) => (
-						<th scope="col" key={group} className="text-end">{t(`group.${group}`)}</th>
-					))}
-					<th scope="col" className="text-end">{t('sessions.total')}</th>
+					<th scope="col" className="">{t('sessions.total')}</th>
 					<th scope="col">{t('sessions.verdict')}</th>
-					<th scope="col" className="text-end">{t('sessions.actions')}</th>
+					{showRating && <th scope="col">{t('sessions.rating')}</th>}
+					<th scope="col" className="">{t('sessions.actions')}</th>
 				</tr>
 			</thead>
 			<tbody>
 				{[...evaluated].reverse().map(({ session, evaluation }) => (
 					<tr key={session.id}>
 						<td className="text-nowrap">{formatDate(session.date)}</td>
-						{EXERCISE_GROUPS.map((group) => {
-							const result = evaluation.scored.find((s) => s.group === group);
-							if (!result) return <td key={group} className="text-end">–</td>;
-							// Only the points are shown; the exercise and raw result are available on hover.
-							const detail = `${t(`exercise.${result.exerciseId}`)}: ${formatResult(result.value, getExercise(result.exerciseId).unit, t)}`;
-							return (
-								<td key={group} className="text-end" title={detail}>
-									{result.points ?? '–'}
-								</td>
-							);
-						})}
-						<td className="text-end fw-semibold">{evaluation.total}</td>
+						<td className="fw-semibold">{evaluation.total}</td>
 						<td><VerdictBadge verdict={evaluation.verdict} /></td>
-						<td className="text-end text-nowrap">
+						{showRating && (
+							<td>
+								{evaluation.rating && <RatingStars rating={evaluation.rating} />}
+							</td>
+						)}
+						<td className="text-nowrap">
 							<Button
 								size="sm"
 								variant="outline-primary"
