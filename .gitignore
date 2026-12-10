@@ -23,6 +23,11 @@ dist-ssr
 *.sln
 *.sw?
 
+# Playwright
+test-results/
+playwright-report/
+playwright/.cache/
+
 # Secrets and Supabase CLI state
 .env
 supabase/.env

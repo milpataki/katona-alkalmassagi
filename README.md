@@ -21,8 +21,20 @@ Logging in is optional. Without an account, data stays in this browser. With an 
 | `npm run dev`        | Starts the dev server at http://localhost:5173/                            |
 | `npm run build`      | Builds for production into `dist/`                                         |
 | `npm test`           | Runs the unit tests (Vitest)                                               |
+| `npm run test:e2e`   | Runs the end-to-end tests (Playwright, Chromium)                           |
+| `npm run test:e2e:ui`| Opens the Playwright UI to run and debug the end-to-end tests              |
 | `npm run typecheck`  | Runs `tsc --noEmit`                                                        |
 | `npm run data:parse` | Regenerates `public/data/*.csv` from `input/2_2024_HVKF_utasitas2.njt.htm` |
+
+### End-to-end tests
+
+The tests in `e2e/` run the app in Chromium. Before the first run, install the browser with `npx playwright install chromium`.
+
+- Playwright starts its own dev server at http://localhost:5174, so it can run next to `npm run dev`.
+- The Supabase variables are set empty for that server, so the tests cover the local-only app (no login) even when `.env.local` is set.
+- The browser clock is fixed at 2026-06-15, with a Hungarian locale and a light color scheme. Ages and scores therefore don't depend on the real date.
+- Expected scores come from the real tables in `public/data`. If those tables are regenerated, the expected values in `e2e/helpers.ts` (`REFERENCE`) may need updating.
+- After a failed run, `npx playwright show-report` opens the HTML report.
 
 ## Data pipeline
 
