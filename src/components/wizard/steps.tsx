@@ -2,9 +2,10 @@ import Button from 'react-bootstrap/Button';
 import Form from 'react-bootstrap/Form';
 import ListGroup from 'react-bootstrap/ListGroup';
 import { ageInTestYear, isAgeSupported, todayIso } from '../../domain/age';
-import { ALL_TRAININGS } from '../../domain/trainings';
+import { TRAINING_IDS } from '../../domain/trainingIds';
 import type { ExerciseGroup, Sex } from '../../domain/types';
 import { useI18n } from '../../i18n/I18nContext';
+import { useTrainings } from '../../state/TrainingsContext';
 import { ExerciseResultField } from '../common/ExerciseResultField';
 import { groupOptions, selectedExercise, type WizardDraft } from './wizardModel';
 
@@ -19,7 +20,7 @@ export function TrainingStep({ draft, advance }: StepProps) {
 	const { t } = useI18n();
 	return (
 		<ListGroup>
-			{ALL_TRAININGS.map(({ id }) => (
+			{TRAINING_IDS.map((id) => (
 				<ListGroup.Item
 					key={id}
 					action
@@ -95,8 +96,9 @@ export function TestDateStep({ draft, update, advance }: StepProps) {
 }
 
 export function ExerciseStep({ draft, update, group }: StepProps & { group: ExerciseGroup }) {
-	const options = groupOptions(draft, group);
-	const exerciseId = selectedExercise(draft, group);
+	const { trainings } = useTrainings();
+	const options = groupOptions(draft, group, trainings);
+	const exerciseId = selectedExercise(draft, group, trainings);
 	if (!exerciseId) return null;
 	const current = draft.results[group] ?? {};
 	const setGroup = (patch: typeof current) =>

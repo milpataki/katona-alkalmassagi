@@ -5,6 +5,7 @@ import ProgressBar from 'react-bootstrap/ProgressBar';
 import type { ExerciseResult, Profile } from '../../domain/types';
 import { useI18n } from '../../i18n/I18nContext';
 import type { TranslationKey } from '../../i18n/hu';
+import { useTrainings } from '../../state/TrainingsContext';
 import { BirthDateStep, ExerciseStep, SexStep, TestDateStep, TrainingStep } from './steps';
 import {
 	draftProfile,
@@ -38,25 +39,26 @@ const QUESTION_KEYS: Record<Exclude<WizardStep['kind'], 'exercise'>, Translation
 /** Asks one question at a time and returns the collected profile and/or test results. */
 export function Wizard({ mode, initialProfile, onComplete, onCancel }: WizardProps) {
 	const { t } = useI18n();
+	const { trainings } = useTrainings();
 	const steps = stepsFor(mode);
 	const [index, setIndex] = useState(0);
 	const [draft, setDraft] = useState<WizardDraft>(() => ({ ...initialProfile, results: {} }));
 
 	const step = steps[index];
 	const isLast = index === steps.length - 1;
-	const canContinue = isStepComplete(step, draft);
+	const canContinue = isStepComplete(step, draft, trainings);
 
 	const finish = (final: WizardDraft) => {
 		const profile = draftProfile(final);
 		if (!profile) return;
-		const test = mode === 'profile' || !final.testDate ? undefined : { date: final.testDate, results: draftResults(final) };
+		const test = mode === 'profile' || !final.testDate ? undefined : { date: final.testDate, results: draftResults(final, trainings) };
 		onComplete({ profile, test });
 	};
 
 	const goNext = (patch?: Partial<WizardDraft>) => {
 		const next = patch ? { ...draft, ...patch } : draft;
 		if (patch) setDraft(next);
-		if (!isStepComplete(step, next)) return;
+		if (!isStepComplete(step, next, trainings)) return;
 		if (isLast) finish(next);
 		else setIndex(index + 1);
 	};

@@ -1,7 +1,5 @@
-import { ageInTestYear } from './age';
-import { getExercise } from './exercises';
-import { scoreResult } from './scoring';
-import { hasPassMark, type Training } from './trainings';
+import { ageInTestYear } from '../../src/domain/age.ts';
+import { getExercise } from '../../src/domain/exercises.ts';
 import {
 	EXERCISE_GROUPS,
 	type Evaluation,
@@ -11,14 +9,13 @@ import {
 	type ScoredResult,
 	type ScoreTables,
 	type TestSession,
+	type TrainingInfo,
 	type Verdict,
-} from './types';
+} from '../../src/domain/types.ts';
+import { scoreResult } from './scoring.ts';
+import { hasPassMark } from './trainings.ts';
 
-export function scoreSession(
-	profile: Profile,
-	session: TestSession,
-	tables: ScoreTables,
-): ScoredResult[] {
+export function scoreSession(profile: Profile, session: TestSession, tables: ScoreTables): ScoredResult[] {
 	const age = ageInTestYear(profile.birthDate, session.date);
 	return session.results.map((r) => ({
 		...r,
@@ -28,7 +25,7 @@ export function scoreSession(
 }
 
 export function evaluateSession(
-	training: Training,
+	training: TrainingInfo,
 	profile: Profile,
 	session: TestSession,
 	tables: ScoreTables,

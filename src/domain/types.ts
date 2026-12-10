@@ -27,7 +27,7 @@ export interface Exercise {
 	unit: Unit;
 	higherIsBetter: boolean;
 	allowedSexes: readonly Sex[];
-	/** CSV file name in /data; absent when no official score table is available. */
+	/** CSV file name in server/data; absent when no official score table is available. */
 	dataFile?: string;
 }
 
@@ -65,6 +65,63 @@ export interface TestSession {
 	/** ISO date (yyyy-mm-dd). */
 	date: string;
 	results: ExerciseResult[];
+}
+
+/* ---- API contract (server/app.ts) ---- */
+
+export interface TrainingRules {
+	/** Minimum points per exercise group. */
+	groupMinimums: Partial<Record<ExerciseGroup, number>>;
+	/** Minimum total of all groups. */
+	minTotal?: number;
+	/** Rating thresholds (HVKF 10. § (5)); only for trainings that are rated. */
+	ratings?: { excellent: number; good: number };
+}
+
+/** Exercises a person may choose from in a group, for a sex and an age range (inclusive). */
+export interface ExerciseOptionRule {
+	group: ExerciseGroup;
+	sex: Sex | 'any';
+	ageMin: number;
+	ageMax: number;
+	/** One item means a fixed exercise. */
+	exercises: ExerciseId[];
+}
+
+/** GET /api/trainings: one entry per training. */
+export interface TrainingInfo {
+	id: TrainingId;
+	rules: TrainingRules;
+	options: ExerciseOptionRule[];
+}
+
+/** Results (inclusive; whole reps / seconds) that earn `points`. An open end has no bound. */
+export interface ScoreRange {
+	points: number;
+	min?: number;
+	max?: number;
+}
+
+/** GET /api/tables/:exerciseId?sex=&age=: one column of a score table. */
+export interface ScoreTableColumn {
+	exerciseId: ExerciseId;
+	/** Whether the exercise has an official table at all. */
+	hasTable: boolean;
+	/** Age group of the column; null when the table has no column for this sex and age. */
+	ageGroup: { min: number; max: number } | null;
+	/** Best score first, ending with the 0-point range. */
+	ranges: ScoreRange[];
+}
+
+/** POST /api/evaluate */
+export interface EvaluateRequest {
+	profile: Profile;
+	sessions: TestSession[];
+}
+
+/** One evaluation per requested session, in the same order. */
+export interface EvaluateResponse {
+	evaluations: Evaluation[];
 }
 
 /** unrated: the assessment has no minimum points, so there is no pass/fail. */

@@ -8,7 +8,7 @@ import type { WizardMode } from './components/wizard/wizardModel';
 import { newId } from './domain/id';
 import { useI18n } from './i18n/I18nContext';
 import { useAppState } from './state/AppStateContext';
-import { ScoreTablesProvider } from './state/ScoreTablesContext';
+import { TrainingsProvider } from './state/TrainingsContext';
 
 type View = { kind: 'results' } | { kind: 'wizard'; mode: WizardMode };
 
@@ -39,7 +39,7 @@ export function App() {
 		<>
 			<AppNavbar onEditProfile={onResults ? editProfile : undefined} />
 			<Container as="main" className="pb-5">
-				<ScoreTablesProvider>
+				<TrainingsProvider>
 					{view.kind === 'wizard' || !profile ? (
 						<Wizard
 							key={view.kind === 'wizard' ? view.mode : 'full'}
@@ -54,7 +54,7 @@ export function App() {
 							onNewTest={() => setView({ kind: 'wizard', mode: 'test' })}
 						/>
 					)}
-				</ScoreTablesProvider>
+				</TrainingsProvider>
 				<PasskeyPrompt />
 				<footer className="mt-5 small text-body-secondary">{t('app.source')}</footer>
 			</Container>

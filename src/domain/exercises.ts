@@ -1,4 +1,4 @@
-import type { Exercise, ExerciseId } from './types';
+import type { Exercise, ExerciseId } from './types.ts';
 
 const BOTH = ['male', 'female'] as const;
 

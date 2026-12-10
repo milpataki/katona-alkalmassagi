@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { rangesFor, rowsFor, scoreResult } from './scoring';
-import type { ScoreTable } from './types';
+import type { ScoreTable } from '../../src/domain/types.ts';
+import { rangesFor, rowsFor, scoreResult } from './scoring.ts';
 
 const pushUps: ScoreTable = {
 	exerciseId: 'pushUp',

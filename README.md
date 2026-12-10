@@ -18,13 +18,14 @@ Logging in is optional. Without an account, data stays in this browser. With an 
 
 | Command              | What it does                                                               |
 | -------------------- | -------------------------------------------------------------------------- |
-| `npm run dev`        | Starts the dev server at http://localhost:5173/                            |
-| `npm run build`      | Builds for production into `dist/`                                         |
+| `npm run dev`        | Starts the dev server at http://localhost:5173/ (the score API runs inside it at `/api`) |
+| `npm run build`      | Builds the app for production into `dist/`                                 |
+| `npm start`          | Production server: the score API at `/api` and `dist/` (`PORT`, default 3000) |
 | `npm test`           | Runs the unit tests (Vitest)                                               |
 | `npm run test:e2e`   | Runs the end-to-end tests (Playwright, Chromium)                           |
 | `npm run test:e2e:ui`| Opens the Playwright UI to run and debug the end-to-end tests              |
 | `npm run typecheck`  | Runs `tsc --noEmit`                                                        |
-| `npm run data:parse` | Regenerates `public/data/*.csv` from `input/2_2024_HVKF_utasitas2.njt.htm` |
+| `npm run data:parse` | Regenerates `server/data/*.csv` from `input/2_2024_HVKF_utasitas2.njt.htm` |
 
 ### End-to-end tests
 
@@ -33,7 +34,8 @@ The tests in `e2e/` run the app in Chromium. Before the first run, install the b
 - Playwright starts its own dev server at http://localhost:5174, so it can run next to `npm run dev`.
 - The Supabase variables are set empty for that server, so the tests cover the local-only app (no login) even when `.env.local` is set.
 - The browser clock is fixed at 2026-06-15, with a Hungarian locale and a light color scheme. Ages and scores therefore don't depend on the real date.
-- Expected scores come from the real tables in `public/data`. If those tables are regenerated, the expected values in `e2e/helpers.ts` (`REFERENCE`) may need updating.
+- The score API runs inside that dev server. Offline cases are tested by blocking `/api` requests.
+- Expected scores come from the real tables in `server/data`. If those tables are regenerated, the expected values in `e2e/helpers.ts` (`REFERENCE`) may need updating.
 - After a failed run, `npx playwright show-report` opens the HTML report.
 
 ## Data pipeline
@@ -44,13 +46,13 @@ The tests in `e2e/` run the app in Chromium. Before the first run, install the b
 
 - It finds every table of Annex 2 by the heading above it, such as "1.1. Ütemezett fekvőtámasz…". Tables in other annexes are ignored.
 - It expands `colspan`/`rowspan` cells, merges minute/second column pairs into seconds, and reads decimal-comma values.
-- It writes one CSV per exercise to `public/data/`, merging the men's and women's tables:
+- It writes one CSV per exercise to `server/data/`, merging the men's and women's tables:
     - `pushUp`, `kneePushUp`, `pullUp`
     - `sitUp`, `scapulaRaise`, `plank`
     - `run3200`, `run2000`, `walk1600`, `swim400`
     - `bikeErgometer`
 
-The app fetches these CSVs at startup.
+The score API reads these CSVs at startup; they are not sent to the browser.
 
 ```
 sex,ageMin,ageMax,points,value
@@ -91,17 +93,36 @@ Copy `.env.example` to `.env.local` and fill in the API URL and publishable key 
 
 Supabase passkeys are a beta feature.
 
+## Score API (Express)
+
+The score tables and all scoring rules live on the server (`server/`); the browser bundle contains neither.
+
+| Endpoint | Returns |
+| --- | --- |
+| `GET /api/trainings` | Rules of every training (group minimums, required total, rating thresholds) and which exercises can be chosen per group, sex and age |
+| `GET /api/tables/:exerciseId?sex=&age=` | One column of a score table, as result ranges per score |
+| `POST /api/evaluate` `{ profile, sessions }` | Points per exercise, total, verdict and rating for each session |
+
+- **Development:** `npm run dev` serves the API at `/api` from the Vite server (`vite.config.ts`); no second process is needed.
+- **Production:** `npm run build && npm start` runs `server/index.ts`, which serves the API and `dist/` on one port. To host the app elsewhere, build it with `VITE_API_URL` set to the API's URL and start the server with `API_CORS_ORIGIN` set to the app's origin.
+- **Offline:** the last answer of each call is kept in localStorage (`katona-alkalmassagi:api:*`). Without the server the app shows the cached rules, tables and scores with a notice. A test added or changed offline is scored once the server is reachable again. The very first visit needs the server.
+
 ## Architecture
 
 ```
 src/
-  domain/      pure business logic, no UI: exercises, training rules, age, scoring, evaluation (+ tests)
+  domain/      shared with the server: types (incl. the API contract), exercise catalogue, training ids, age, validation
   auth/        Supabase auth context: email link, passkeys
-  data/        infrastructure: CSV parsing, score table loading, versioned localStorage, Supabase client, remote repository, sync merge
-  state/       app state (reducer + context), score table provider, evaluation hook
+  data/        infrastructure: score API client + offline cache, versioned localStorage, Supabase client, remote repository, sync merge
+  state/       app state (reducer + context), training rules provider, evaluation hook (via the API)
   i18n/        typed dictionaries (hu is the source; en must match its keys) + provider
   theme/       light / dark theme (Bootstrap data-bs-theme)
   components/  UI by purpose: layout/, auth/, wizard/, results/, tables/, common/
+server/
+  app.ts       Express score API (createApi)
+  index.ts     production server: API + dist/
+  domain/      training rules, scoring, evaluation, CSV loading (+ tests)
+  data/        score table CSVs (generated by npm run data:parse)
 ```
 
 ## Rules encoded

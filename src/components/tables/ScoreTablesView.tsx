@@ -1,12 +1,12 @@
+import { useEffect, useState } from "preact/hooks";
 import Alert from "react-bootstrap/Alert";
 import Modal from "react-bootstrap/Modal";
+import Spinner from "react-bootstrap/Spinner";
 import Table from "react-bootstrap/Table";
+import { fetchTableColumn } from "../../data/api";
 import { getExercise } from "../../domain/exercises";
-import { rangesFor, rowsFor, scoreResult } from "../../domain/scoring";
-import { TRAININGS } from "../../domain/trainings";
-import type { ExerciseId, ExerciseResult, Profile } from "../../domain/types";
+import type { ExerciseId, Profile, ScoredResult, ScoreTableColumn } from "../../domain/types";
 import { useI18n } from "../../i18n/I18nContext";
-import { useScoreTables } from "../../state/ScoreTablesContext";
 import { formatAgeGroup, formatRange, formatResult } from "../common/format";
 
 interface ScoreTablesViewProps {
@@ -15,18 +15,38 @@ interface ScoreTablesViewProps {
     onHide(): void;
     profile: Profile;
     age: number;
-    /** Latest result per exercise, highlighted in its table. */
-    latestResults: ReadonlyMap<ExerciseId, ExerciseResult>;
+    /** Latest scored result per exercise, highlighted in its table. */
+    latestResults: ReadonlyMap<ExerciseId, ScoredResult>;
 }
 
-/** Score table of one exercise, narrowed to the user's sex and age group. */
+type ColumnState =
+    | { status: "loading" }
+    | { status: "error"; message: string }
+    | { status: "ready"; column: ScoreTableColumn };
+
+/** Score table of one exercise, narrowed to the user's sex and age group (loaded from the API). */
 export function ScoreTablesView({ exerciseId, onHide, profile, age, latestResults }: ScoreTablesViewProps) {
     const { t } = useI18n();
-    const tables = useScoreTables();
-    const training = TRAININGS[profile.trainingId];
-    const table = exerciseId ? tables.get(exerciseId) : undefined;
-    const rows = table ? rowsFor(table, profile.sex, age) : [];
-    const ageGroup = rows.length ? formatAgeGroup(rows[0].ageMin, rows[0].ageMax) : "–";
+    const [state, setState] = useState<ColumnState>({ status: "loading" });
+
+    useEffect(() => {
+        if (!exerciseId) return;
+        let cancelled = false;
+        setState({ status: "loading" });
+        fetchTableColumn(exerciseId, profile.sex, age)
+            .then(({ data }) => !cancelled && setState({ status: "ready", column: data }))
+            .catch(
+                (error: unknown) =>
+                    !cancelled &&
+                    setState({ status: "error", message: error instanceof Error ? error.message : String(error) }),
+            );
+        return () => {
+            cancelled = true;
+        };
+    }, [exerciseId, profile.sex, age]);
+
+    const column = state.status === "ready" && state.column.exerciseId === exerciseId ? state.column : null;
+    const ageGroup = column?.ageGroup ? formatAgeGroup(column.ageGroup.min, column.ageGroup.max) : "–";
 
     return (
         <Modal
@@ -47,17 +67,22 @@ export function ScoreTablesView({ exerciseId, onHide, profile, age, latestResult
                     <Modal.Body>
                         <div className="small text-body-secondary mt-1">
                             <ul>
-                                <li>{t(`training.${training.id}`)}</li>
+                                <li>{t(`training.${profile.trainingId}`)}</li>
                                 <li>{t(`sex.${profile.sex}`)}</li>
                                 <li>{t("tables.ageGroup", { ageGroup })}</li>
                             </ul>
                         </div>
-                        <ExerciseTable
-                            exerciseId={exerciseId}
-                            profile={profile}
-                            age={age}
-                            latest={latestResults.get(exerciseId)}
-                        />
+                        {state.status === "error" ? (
+                            <Alert variant="danger" className="py-2 small">
+                                {t("tables.loadError", { message: state.message })}
+                            </Alert>
+                        ) : column ? (
+                            <ExerciseTable column={column} latest={latestResults.get(exerciseId)} />
+                        ) : (
+                            <div className="text-center py-3" role="status">
+                                <Spinner animation="border" size="sm" />
+                            </div>
+                        )}
                     </Modal.Body>
                 </>
             )}
@@ -65,28 +90,18 @@ export function ScoreTablesView({ exerciseId, onHide, profile, age, latestResult
     );
 }
 
-interface ExerciseTableProps {
-    exerciseId: ExerciseId;
-    profile: Profile;
-    age: number;
-    latest?: ExerciseResult;
-}
-
-function ExerciseTable({ exerciseId, profile, age, latest }: ExerciseTableProps) {
+function ExerciseTable({ column, latest }: { column: ScoreTableColumn; latest?: ScoredResult }) {
     const { t } = useI18n();
-    const tables = useScoreTables();
-    const exercise = getExercise(exerciseId);
-    const table = tables.get(exerciseId);
-    const rows = table ? rowsFor(table, profile.sex, age) : [];
-    const latestPoints = latest ? scoreResult(table, profile.sex, age, latest.value) : null;
+    const exercise = getExercise(column.exerciseId);
+    const latestPoints = latest?.points ?? null;
 
-    if (!table)
+    if (!column.hasTable)
         return (
             <Alert variant="warning" className="py-2 small">
                 {t("tables.noTable")}
             </Alert>
         );
-    if (rows.length === 0)
+    if (column.ranges.length === 0)
         return (
             <Alert variant="warning" className="py-2 small">
                 {t("tables.ageNotCovered")}
@@ -111,7 +126,7 @@ function ExerciseTable({ exerciseId, profile, age, latest }: ExerciseTableProps)
                     </tr>
                 </thead>
                 <tbody>
-                    {rangesFor(rows, exercise.higherIsBetter).map((range) => {
+                    {column.ranges.map((range) => {
                         const highlight = latestPoints === range.points;
                         return (
                             <tr

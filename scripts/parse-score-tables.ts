@@ -1,6 +1,6 @@
 /**
  * Extracts the score tables (Annex 2) from the HVKF regulation HTML saved from njt.hu
- * and writes one tidy CSV per exercise into public/data.
+ * and writes one tidy CSV per exercise into server/data (served by the score API).
  *
  * CSV columns: sex,ageMin,ageMax,points,value
  *   sex    – any | male | female
@@ -153,7 +153,7 @@ function main(): void {
 	// Consolidated 2/2024 HVKF text (incl. the 1/2025 amendment), saved after scrolling to the end
 	// so that every lazily loaded annex is present.
 	const input = resolve(process.argv[2] ?? join(root, 'input', '2_2024_HVKF_utasitas2.njt.htm'));
-	const outDir = resolve(process.argv[3] ?? join(root, 'public', 'data'));
+	const outDir = resolve(process.argv[3] ?? join(root, 'server', 'data'));
 
 	const doc = parse(readFileSync(input, 'utf8'));
 	const byExercise = new Map<string, CsvRow[]>();
