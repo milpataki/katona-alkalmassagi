@@ -8,7 +8,10 @@ export default defineConfig({
 	fullyParallel: true,
 	forbidOnly: !!process.env.CI,
 	retries: process.env.CI ? 2 : 0,
-	reporter: [['list'], ['html', { open: 'never' }]],
+	// On GitHub Actions failures also show up as annotations on the PR.
+	reporter: process.env.CI
+		? [['list'], ['github'], ['html', { open: 'never' }]]
+		: [['list'], ['html', { open: 'never' }]],
 	use: {
 		baseURL,
 		locale: 'hu-HU',
