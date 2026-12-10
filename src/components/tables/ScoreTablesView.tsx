@@ -29,11 +29,18 @@ export function ScoreTablesView({ exerciseId, onHide, profile, age, latestResult
     const ageGroup = rows.length ? formatAgeGroup(rows[0].ageMin, rows[0].ageMax) : "–";
 
     return (
-        <Modal show={exerciseId !== null} onHide={onHide} centered scrollable dialogClassName="score-table-dialog">
+        <Modal
+            show={exerciseId !== null}
+            onHide={onHide}
+            centered
+            scrollable
+            dialogClassName="score-table-dialog"
+            aria-labelledby="score-table-title"
+        >
             {exerciseId && (
                 <>
                     <Modal.Header closeButton closeLabel={t("common.close")}>
-                        <Modal.Title as="h2" className="h5">
+                        <Modal.Title as="h2" className="h5" id="score-table-title">
                             {t(`exercise.${exerciseId}`)}
                         </Modal.Title>
                     </Modal.Header>

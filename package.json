@@ -6,6 +6,8 @@
 		"build": "vite build",
 		"preview": "vite preview",
 		"test": "vitest run",
+		"test:e2e": "playwright test",
+		"test:e2e:ui": "playwright test --ui",
 		"typecheck": "tsc --noEmit",
 		"data:parse": "node scripts/parse-score-tables.ts"
 	},
@@ -19,6 +21,7 @@
 		"react-chartjs-2": "^6.0.0"
 	},
 	"devDependencies": {
+		"@playwright/test": "^1.66.0",
 		"@preact/preset-vite": "^2.10.6",
 		"@types/node": "^26.6.11",
 		"node-html-parser": "^9.0.14",

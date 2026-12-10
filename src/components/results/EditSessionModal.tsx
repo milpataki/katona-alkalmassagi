@@ -50,7 +50,7 @@ export function EditSessionModal({ session, profile, onSave, onClose }: EditSess
 		setEntries((e) => ({ ...e, [group]: { ...e[group], ...patch } }));
 
 	return (
-		<Modal show onHide={onClose} centered>
+		<Modal show onHide={onClose} centered aria-labelledby="edit-session-title">
 			<Form
 				onSubmit={(e: Event) => {
 					e.preventDefault();
@@ -58,7 +58,7 @@ export function EditSessionModal({ session, profile, onSave, onClose }: EditSess
 				}}
 			>
 				<Modal.Header closeButton closeLabel={t('common.close')}>
-					<Modal.Title as="h2" className="h5">{t('edit.title')}</Modal.Title>
+					<Modal.Title as="h2" className="h5" id="edit-session-title">{t('edit.title')}</Modal.Title>
 				</Modal.Header>
 				<Modal.Body>
 					<Form.Group className="mb-4">
