@@ -96,6 +96,8 @@ export const hu = {
 
 	'results.age': '{age} éves',
 	'results.empty': 'Még nincs mentett felmérés.',
+	'results.evaluating': 'Eredmények kiszámítása…',
+	'results.evaluateError': 'Nem sikerült kiszámítani az eredményeket: {message}',
 
 	'chart.title': 'Pontszámok felmérésenként',
 	'chart.total': 'Összesen: {total} pont',
@@ -136,6 +138,7 @@ export const hu = {
 	'tables.noTable': 'Ehhez a mozgásformához nincs elérhető ponttáblázat.',
 	'tables.ageNotCovered': 'A táblázat nem tartalmaz adatot erre a korcsoportra.',
 	'tables.yourResult': 'A legutóbbi eredményed: {value} → {points} pont',
+	'tables.loadError': 'Nem sikerült betölteni a ponttáblázatot: {message}',
 };
 
 export type TranslationKey = keyof typeof hu;

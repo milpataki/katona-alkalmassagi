@@ -1,8 +1,7 @@
 import Card from "react-bootstrap/Card";
 import ListGroup from "react-bootstrap/ListGroup";
 import { getExercise } from "../../domain/exercises";
-import type { Training } from "../../domain/trainings";
-import { EXERCISE_GROUPS, type ExerciseId } from "../../domain/types";
+import { EXERCISE_GROUPS, type ExerciseId, type TrainingInfo } from "../../domain/types";
 import { useI18n } from "../../i18n/I18nContext";
 import type { EvaluatedSession } from "../../state/useEvaluations";
 import { formatResult } from "../common/format";
@@ -11,7 +10,7 @@ import { VerdictBadge } from "./VerdictBadge";
 
 interface EvaluationSummaryProps {
     latest: EvaluatedSession;
-    training: Training;
+    training: TrainingInfo;
     /** Opens the score table of an exercise. */
     onShowTable(exerciseId: ExerciseId): void;
 }

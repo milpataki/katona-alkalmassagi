@@ -1,18 +1,11 @@
-import { getExercise } from './exercises';
-import type { ScoreRow, ScoreTable, Sex } from './types';
+import { getExercise } from '../../src/domain/exercises.ts';
+import type { ScoreRange, ScoreRow, ScoreTable, Sex } from '../../src/domain/types.ts';
 
 /** Rows of a table that apply to the given sex and age, ordered by points descending. */
 export function rowsFor(table: ScoreTable, sex: Sex, age: number): ScoreRow[] {
 	return table.rows
 		.filter((r) => (r.sex === 'any' || r.sex === sex) && age >= r.ageMin && age <= r.ageMax)
 		.sort((a, b) => b.points - a.points);
-}
-
-/** Results (inclusive; whole reps / seconds) that earn `points`. An open end has no bound. */
-export interface ScoreRange {
-	points: number;
-	min?: number;
-	max?: number;
 }
 
 /**

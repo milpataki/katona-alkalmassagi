@@ -1,14 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { ALL_EXERCISES } from '../domain/exercises';
-import { scoreResult } from '../domain/scoring';
-import type { ExerciseId, ScoreTable } from '../domain/types';
-import { parseCsv, toScoreRows } from './csv';
+import { ALL_EXERCISES } from '../../src/domain/exercises.ts';
+import type { ExerciseId, ScoreTable } from '../../src/domain/types.ts';
+import { parseCsv, toScoreRows } from './csv.ts';
+import { scoreResult } from './scoring.ts';
 
-/** Checks the generated CSVs in public/data against values read from the regulation. */
+/** Checks the generated CSVs in server/data against values read from the regulation. */
 const load = (id: ExerciseId): ScoreTable => ({
 	exerciseId: id,
-	rows: toScoreRows(parseCsv(readFileSync(new URL(`../../public/data/${id}.csv`, import.meta.url), 'utf8'))),
+	rows: toScoreRows(parseCsv(readFileSync(new URL(`../data/${id}.csv`, import.meta.url), 'utf8'))),
 });
 
 const time = (m: number, s: number) => m * 60 + s;

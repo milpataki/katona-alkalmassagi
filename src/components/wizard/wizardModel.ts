@@ -1,5 +1,4 @@
 import { ageInTestYear } from '../../domain/age';
-import { TRAININGS } from '../../domain/trainings';
 import {
 	EXERCISE_GROUPS,
 	type ExerciseGroup,
@@ -9,6 +8,7 @@ import {
 	type Sex,
 	type TrainingId,
 } from '../../domain/types';
+import { exerciseOptions, type TrainingCatalog } from '../../state/TrainingsContext';
 
 export type WizardStep =
 	| { kind: 'training' }
@@ -56,27 +56,27 @@ export function draftProfile(draft: WizardDraft): Profile | null {
 }
 
 /** Exercises the user can choose from in a group, given the answers so far. */
-export function groupOptions(draft: WizardDraft, group: ExerciseGroup): ExerciseId[] {
+export function groupOptions(draft: WizardDraft, group: ExerciseGroup, trainings: TrainingCatalog): ExerciseId[] {
 	const profile = draftProfile(draft);
 	if (!profile || !draft.testDate) return [];
 	const age = ageInTestYear(profile.birthDate, draft.testDate);
-	return TRAININGS[profile.trainingId].availableExercises(group, profile.sex, age);
+	return exerciseOptions(trainings[profile.trainingId], group, profile.sex, age);
 }
 
 /** The chosen exercise of a group, falling back to the first option when the choice is no longer allowed. */
-export function selectedExercise(draft: WizardDraft, group: ExerciseGroup): ExerciseId | undefined {
-	const options = groupOptions(draft, group);
+export function selectedExercise(draft: WizardDraft, group: ExerciseGroup, trainings: TrainingCatalog): ExerciseId | undefined {
+	const options = groupOptions(draft, group, trainings);
 	const chosen = draft.results[group]?.exerciseId;
 	return chosen && options.includes(chosen) ? chosen : options[0];
 }
 
 /** The entered result of a group, only if it belongs to the currently selected exercise. */
-export function groupValue(draft: WizardDraft, group: ExerciseGroup): number | undefined {
+export function groupValue(draft: WizardDraft, group: ExerciseGroup, trainings: TrainingCatalog): number | undefined {
 	const entry = draft.results[group];
-	return entry && entry.exerciseId === selectedExercise(draft, group) ? entry.value : undefined;
+	return entry && entry.exerciseId === selectedExercise(draft, group, trainings) ? entry.value : undefined;
 }
 
-export function isStepComplete(step: WizardStep, draft: WizardDraft): boolean {
+export function isStepComplete(step: WizardStep, draft: WizardDraft, trainings: TrainingCatalog): boolean {
 	switch (step.kind) {
 		case 'training':
 			return draft.trainingId !== undefined;
@@ -87,16 +87,16 @@ export function isStepComplete(step: WizardStep, draft: WizardDraft): boolean {
 		case 'testDate':
 			return !!draft.testDate;
 		case 'exercise': {
-			const value = groupValue(draft, step.group);
-			return selectedExercise(draft, step.group) !== undefined && value !== undefined && value >= 0;
+			const value = groupValue(draft, step.group, trainings);
+			return selectedExercise(draft, step.group, trainings) !== undefined && value !== undefined && value >= 0;
 		}
 	}
 }
 
-export function draftResults(draft: WizardDraft): ExerciseResult[] {
+export function draftResults(draft: WizardDraft, trainings: TrainingCatalog): ExerciseResult[] {
 	return EXERCISE_GROUPS.flatMap((group) => {
-		const exerciseId = selectedExercise(draft, group);
-		const value = groupValue(draft, group);
+		const exerciseId = selectedExercise(draft, group, trainings);
+		const value = groupValue(draft, group, trainings);
 		return exerciseId && value !== undefined ? [{ exerciseId, value }] : [];
 	});
 }

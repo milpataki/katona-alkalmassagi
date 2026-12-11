@@ -1,7 +1,7 @@
-import { isIsoDate } from '../domain/age';
-import { isExerciseId } from '../domain/exercises';
-import { isTrainingId } from '../domain/trainings';
-import type { ExerciseResult, Profile, TestSession } from '../domain/types';
+import type { Profile, TestSession } from '../domain/types';
+import { isProfile, isTestSession } from '../domain/validation';
+
+export { isProfile, isTestSession };
 
 export interface PersistedState {
 	profile: Profile | null;
@@ -13,29 +13,6 @@ export const STORAGE_KEY = 'katona-alkalmassagi:v1';
 export const EMPTY_STATE: PersistedState = { profile: null, sessions: [] };
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
-
-export function isProfile(v: unknown): v is Profile {
-	return (
-		isObject(v) &&
-		isTrainingId(v.trainingId) &&
-		(v.sex === 'male' || v.sex === 'female') &&
-		isIsoDate(v.birthDate)
-	);
-}
-
-function isExerciseResult(v: unknown): v is ExerciseResult {
-	return isObject(v) && isExerciseId(v.exerciseId) && typeof v.value === 'number' && Number.isFinite(v.value);
-}
-
-export function isTestSession(v: unknown): v is TestSession {
-	return (
-		isObject(v) &&
-		typeof v.id === 'string' &&
-		isIsoDate(v.date) &&
-		Array.isArray(v.results) &&
-		v.results.every(isExerciseResult)
-	);
-}
 
 /** Validates untrusted data; invalid parts fall back to defaults. */
 export function parsePersistedState(raw: unknown): PersistedState {

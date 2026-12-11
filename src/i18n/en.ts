@@ -96,6 +96,8 @@ export const en: Dictionary = {
 
 	'results.age': 'Age {age}',
 	'results.empty': 'No saved tests yet.',
+	'results.evaluating': 'Calculating results…',
+	'results.evaluateError': 'Could not calculate the results: {message}',
 
 	'chart.title': 'Points per test',
 	'chart.total': 'Total: {total} points',
@@ -136,4 +138,5 @@ export const en: Dictionary = {
 	'tables.noTable': 'There is no score table available for this exercise.',
 	'tables.ageNotCovered': 'The table has no data for this age group.',
 	'tables.yourResult': 'Your latest result: {value} → {points} points',
+	'tables.loadError': 'Could not load the score table: {message}',
 };

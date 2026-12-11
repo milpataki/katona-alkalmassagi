@@ -1,4 +1,4 @@
-import type { ScoreRow } from '../domain/types';
+import type { ScoreRow } from '../../src/domain/types.ts';
 
 /** Parses a simple comma-separated file (no quoting) into header-keyed records. */
 export function parseCsv(text: string): Record<string, string>[] {

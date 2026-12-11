@@ -1,14 +1,16 @@
 import { useMemo, useState } from 'preact/hooks';
+import Alert from 'react-bootstrap/Alert';
 import Button from 'react-bootstrap/Button';
 import Card from 'react-bootstrap/Card';
 import Col from 'react-bootstrap/Col';
 import Row from 'react-bootstrap/Row';
+import Spinner from 'react-bootstrap/Spinner';
 import { ageInTestYear, ageOn, todayIso } from '../../domain/age';
-import { TRAININGS } from '../../domain/trainings';
-import type { ExerciseId, ExerciseResult, Profile, TestSession } from '../../domain/types';
+import type { ExerciseId, Profile, ScoredResult, TestSession } from '../../domain/types';
 import { useI18n } from '../../i18n/I18nContext';
 import { useAppState } from '../../state/AppStateContext';
-import { useEvaluations } from '../../state/useEvaluations';
+import { useTrainings } from '../../state/TrainingsContext';
+import { useEvaluations, type EvaluatedSession } from '../../state/useEvaluations';
 import { ScoreTablesView } from '../tables/ScoreTablesView';
 import { EditSessionModal } from './EditSessionModal';
 import { EvaluationSummary } from './EvaluationSummary';
@@ -20,22 +22,27 @@ interface ResultsViewProps {
 	onNewTest(): void;
 }
 
+const NO_SESSIONS: EvaluatedSession[] = [];
+
 export function ResultsView({ profile, onNewTest }: ResultsViewProps) {
 	const { t, formatDate } = useI18n();
 	const { sessions, updateSession, deleteSession } = useAppState();
-	const evaluated = useEvaluations(profile, sessions);
+	const { trainings } = useTrainings();
+	const evaluations = useEvaluations(profile, sessions);
+	const evaluated = evaluations.status === 'ready' ? evaluations.evaluated : NO_SESSIONS;
 	const [editing, setEditing] = useState<TestSession | null>(null);
 	const [tableFor, setTableFor] = useState<ExerciseId | null>(null);
 
-	const training = TRAININGS[profile.trainingId];
+	const training = trainings[profile.trainingId];
 	const latest = evaluated.at(-1);
 	// Scoring age (HVKF: age reached in the test year) – used for the score tables.
 	const scoringAge = ageInTestYear(profile.birthDate, latest?.session.date ?? todayIso());
 	const currentAge = ageOn(profile.birthDate, todayIso());
 
+	/** Latest scored result per exercise, highlighted in its score table. */
 	const latestResults = useMemo(() => {
-		const map = new Map<ExerciseId, ExerciseResult>();
-		for (const { session } of evaluated) for (const r of session.results) map.set(r.exerciseId, r);
+		const map = new Map<ExerciseId, ScoredResult>();
+		for (const { evaluation } of evaluated) for (const r of evaluation.scored) map.set(r.exerciseId, r);
 		return map;
 	}, [evaluated]);
 
@@ -55,11 +62,17 @@ export function ResultsView({ profile, onNewTest }: ResultsViewProps) {
 					</div>
 					<h2 className="h4 mb-1">{t('results.title')}</h2>
 				</div>
-					<Button variant="primary" onClick={onNewTest}>{t('results.newTest')}</Button>
+				<Button variant="primary" onClick={onNewTest}>{t('results.newTest')}</Button>
 			</div>
 
-			{!latest ? (
-				<Card body className="text-center text-body-secondary py-5">{t('results.empty')}</Card>
+			{evaluations.status === 'loading' ? (
+				<div className="d-flex align-items-center gap-2 py-5 justify-content-center" role="status">
+					<Spinner animation="border" size="sm" /> {t('results.evaluating')}
+				</div>
+			) : evaluations.status === 'error' ? (
+				<Alert variant="danger">{t('results.evaluateError', { message: evaluations.message })}</Alert>
+			) : !latest ? (
+<Card body className="text-center text-body-secondary py-5">{t('results.empty')}</Card>
 			) : (
 				<>
 					<Row className="g-3 mb-3">

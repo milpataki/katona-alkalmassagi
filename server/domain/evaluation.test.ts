@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { ageInTestYear, ageOn } from './age';
-import { evaluateSession } from './evaluation';
-import { TRAININGS } from './trainings';
-import type { ExerciseId, Profile, ScoreTable, ScoreTables, TestSession } from './types';
+import type { ExerciseId, Profile, ScoreTable, ScoreTables, TestSession } from '../../src/domain/types.ts';
+import { evaluateSession } from './evaluation.ts';
+import { TRAININGS, availableExercises } from './trainings.ts';
 
 /** Table where `value` reps/seconds give exactly `value` points (or 200-value for times). */
 const linear = (exerciseId: ExerciseId, lowerIsBetter = false): ScoreTable => ({
@@ -28,20 +27,6 @@ const tables: ScoreTables = new Map<ExerciseId, ScoreTable>([
 const profile = (trainingId: Profile['trainingId']): Profile => ({ trainingId, sex: 'male', birthDate: '2000-05-10' });
 
 const session = (results: TestSession['results']): TestSession => ({ id: 's', date: '2026-06-01', results });
-
-describe('ageOn', () => {
-	it('counts completed years, including the birthday itself', () => {
-		expect(ageOn('1990-06-15', '2026-06-14')).toBe(35);
-		expect(ageOn('1990-06-15', '2026-06-15')).toBe(36);
-		expect(ageOn('1990-12-31', '2026-12-06')).toBe(35);
-	});
-});
-
-describe('ageInTestYear', () => {
-	it('uses the age reached in the calendar year of the test', () => {
-		expect(ageInTestYear('2000-12-31', '2026-01-01')).toBe(26);
-	});
-});
 
 describe('evaluateSession', () => {
 	it('F2: passes with all minimums and the total', () => {
@@ -101,8 +86,8 @@ describe('evaluateSession', () => {
 
 	it('reserve: offers the same exercises as F2', () => {
 		for (const age of [30, 47, 55]) {
-			expect(TRAININGS.reserve.availableExercises('endurance', 'female', age))
-				.toEqual(TRAININGS.f2Service.availableExercises('endurance', 'female', age));
+			expect(availableExercises(TRAININGS.reserve, 'endurance', 'female', age))
+				.toEqual(availableExercises(TRAININGS.f2Service, 'endurance', 'female', age));
 		}
 	});
 
@@ -120,13 +105,15 @@ describe('evaluateSession', () => {
 describe('training exercise options', () => {
 	it('F2 endurance depends on age', () => {
 		const f2 = TRAININGS.f2Service;
-		expect(f2.availableExercises('endurance', 'male', 44)).toEqual(['run3200']);
-		expect(f2.availableExercises('endurance', 'male', 47)).toEqual(['run2000']);
-		expect(f2.availableExercises('endurance', 'male', 50)).toEqual(['run2000', 'walk1600', 'swim400']);
+		expect(availableExercises(f2, 'endurance', 'male', 44)).toEqual(['run3200']);
+		expect(availableExercises(f2, 'endurance', 'male', 47)).toEqual(['run2000']);
+		expect(availableExercises(f2, 'endurance', 'male', 50)).toEqual(['run2000', 'walk1600', 'swim400']);
 	});
 
 	it('upper-body options depend on sex', () => {
-		expect(TRAININGS.f2Service.availableExercises('upperBody', 'female', 30)).toEqual(['pullUp', 'kneePushUp']);
-		expect(TRAININGS.f1Applicant.availableExercises('upperBody', 'male', 30)).toEqual(['pushUp']);
+		expect(availableExercises(TRAININGS.f2Service, 'upperBody', 'female', 30)).toEqual(['pullUp', 'kneePushUp']);
+		expect(availableExercises(TRAININGS.f2Service, 'upperBody', 'male', 30)).toEqual(['pullUp', 'pushUp']);
+		expect(availableExercises(TRAININGS.f1Applicant, 'upperBody', 'male', 30)).toEqual(['pushUp']);
+		expect(availableExercises(TRAININGS.f1Applicant, 'upperBody', 'female', 30)).toEqual(['kneePushUp']);
 	});
 });

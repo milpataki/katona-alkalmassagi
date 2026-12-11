@@ -4,9 +4,9 @@ import Form from 'react-bootstrap/Form';
 import Modal from 'react-bootstrap/Modal';
 import { ageInTestYear, isIsoDate } from '../../domain/age';
 import { getExercise } from '../../domain/exercises';
-import { TRAININGS } from '../../domain/trainings';
 import { EXERCISE_GROUPS, type ExerciseGroup, type ExerciseResult, type Profile, type TestSession } from '../../domain/types';
 import { useI18n } from '../../i18n/I18nContext';
+import { exerciseOptions, useTrainings } from '../../state/TrainingsContext';
 import { ExerciseResultField } from '../common/ExerciseResultField';
 
 interface EditSessionModalProps {
@@ -27,10 +27,10 @@ export function EditSessionModal({ session, profile, onSave, onClose }: EditSess
 	const [entries, setEntries] = useState<Entries>(() => toEntries(session));
 
 	const age = isIsoDate(date) ? ageInTestYear(profile.birthDate, date) : undefined;
-	const training = TRAININGS[profile.trainingId];
+	const training = useTrainings().trainings[profile.trainingId];
 
 	const rows = EXERCISE_GROUPS.map((group) => {
-		const options = age === undefined ? [] : training.availableExercises(group, profile.sex, age);
+		const options = age === undefined ? [] : exerciseOptions(training, group, profile.sex, age);
 		const entry = entries[group];
 		// Keep the saved exercise selectable even if the rules would no longer offer it.
 		const allOptions = entry?.exerciseId && !options.includes(entry.exerciseId) ? [entry.exerciseId, ...options] : options;
