@@ -20,7 +20,6 @@ export const hu = {
 	'common.loading': 'Ponttáblázatok betöltése…',
 	'common.loadError': 'Nem sikerült betölteni a ponttáblázatokat: {message}',
 	'common.points': 'pont',
-	'common.offline': 'A szerver nem érhető el, ezért a legutóbb letöltött adatokat látod.',
 
 	'wizard.progress': '{current}. lépés / {total}',
 	'wizard.training.question': 'Milyen felmérésre készülsz?',
@@ -99,7 +98,6 @@ export const hu = {
 	'results.empty': 'Még nincs mentett felmérés.',
 	'results.evaluating': 'Eredmények kiszámítása…',
 	'results.evaluateError': 'Nem sikerült kiszámítani az eredményeket: {message}',
-	'results.pending': '{count} felmérés pontozása akkor készül el, amikor a szerver újra elérhető.',
 
 	'chart.title': 'Pontszámok felmérésenként',
 	'chart.total': 'Összesen: {total} pont',

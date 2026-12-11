@@ -11,8 +11,6 @@ export type TrainingCatalog = Readonly<Record<TrainingId, TrainingInfo>>;
 
 interface TrainingsValue {
 	trainings: TrainingCatalog;
-	/** The rules come from the offline cache because the API could not be reached. */
-	offline: boolean;
 }
 
 const TrainingsContext = createContext<TrainingsValue | null>(null);
@@ -27,10 +25,10 @@ export function TrainingsProvider({ children }: { children: ComponentChildren })
 	useEffect(() => {
 		let cancelled = false;
 		fetchTrainings()
-			.then(({ data, stale }) => {
+			.then((data) => {
 				if (cancelled) return;
 				const trainings = Object.fromEntries(data.map((training) => [training.id, training])) as TrainingCatalog;
-				setState({ status: 'ready', value: { trainings, offline: stale } });
+				setState({ status: 'ready', value: { trainings } });
 			})
 			.catch((error: unknown) => {
 				if (!cancelled) setState({ status: 'error', message: error instanceof Error ? error.message : String(error) });
@@ -50,16 +48,7 @@ export function TrainingsProvider({ children }: { children: ComponentChildren })
 	if (state.status === 'error') {
 		return <Alert variant="danger">{t('common.loadError', { message: state.message })}</Alert>;
 	}
-	return (
-		<TrainingsContext.Provider value={state.value}>
-			{state.value.offline && (
-				<Alert variant="warning" className="py-2 small">
-					{t('common.offline')}
-				</Alert>
-			)}
-			{children}
-		</TrainingsContext.Provider>
-	);
+	return <TrainingsContext.Provider value={state.value}>{children}</TrainingsContext.Provider>;
 }
 
 export function useTrainings(): TrainingsValue {

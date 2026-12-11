@@ -27,7 +27,7 @@ const NO_SESSIONS: EvaluatedSession[] = [];
 export function ResultsView({ profile, onNewTest }: ResultsViewProps) {
 	const { t, formatDate } = useI18n();
 	const { sessions, updateSession, deleteSession } = useAppState();
-	const { trainings, offline } = useTrainings();
+	const { trainings } = useTrainings();
 	const evaluations = useEvaluations(profile, sessions);
 	const evaluated = evaluations.status === 'ready' ? evaluations.evaluated : NO_SESSIONS;
 	const [editing, setEditing] = useState<TestSession | null>(null);
@@ -65,13 +65,6 @@ export function ResultsView({ profile, onNewTest }: ResultsViewProps) {
 				<Button variant="primary" onClick={onNewTest}>{t('results.newTest')}</Button>
 			</div>
 
-			{evaluations.status === 'ready' && evaluations.stale && !offline && (
-				<Alert variant="warning" className="py-2 small">{t('common.offline')}</Alert>
-			)}
-			{evaluations.status === 'ready' && evaluations.pending > 0 && (
-				<Alert variant="info" className="py-2 small">{t('results.pending', { count: evaluations.pending })}</Alert>
-			)}
-
 			{evaluations.status === 'loading' ? (
 				<div className="d-flex align-items-center gap-2 py-5 justify-content-center" role="status">
 					<Spinner animation="border" size="sm" /> {t('results.evaluating')}
@@ -79,7 +72,7 @@ export function ResultsView({ profile, onNewTest }: ResultsViewProps) {
 			) : evaluations.status === 'error' ? (
 				<Alert variant="danger">{t('results.evaluateError', { message: evaluations.message })}</Alert>
 			) : !latest ? (
-				evaluations.pending === 0 && <Card body className="text-center text-body-secondary py-5">{t('results.empty')}</Card>
+<Card body className="text-center text-body-secondary py-5">{t('results.empty')}</Card>
 			) : (
 				<>
 					<Row className="g-3 mb-3">

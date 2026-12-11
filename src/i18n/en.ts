@@ -20,7 +20,6 @@ export const en: Dictionary = {
 	'common.loading': 'Loading score tables…',
 	'common.loadError': 'Could not load the score tables: {message}',
 	'common.points': 'pts',
-	'common.offline': "The server can't be reached, so you are seeing the data downloaded last.",
 
 	'wizard.progress': 'Step {current} of {total}',
 	'wizard.training.question': 'Which assessment are you preparing for?',
@@ -99,7 +98,6 @@ export const en: Dictionary = {
 	'results.empty': 'No saved tests yet.',
 	'results.evaluating': 'Calculating results…',
 	'results.evaluateError': 'Could not calculate the results: {message}',
-	'results.pending': '{count} test(s) will be scored when the server can be reached again.',
 
 	'chart.title': 'Points per test',
 	'chart.total': 'Total: {total} points',

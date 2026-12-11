@@ -34,7 +34,7 @@ export function ScoreTablesView({ exerciseId, onHide, profile, age, latestResult
         let cancelled = false;
         setState({ status: "loading" });
         fetchTableColumn(exerciseId, profile.sex, age)
-            .then(({ data }) => !cancelled && setState({ status: "ready", column: data }))
+            .then((column) => !cancelled && setState({ status: "ready", column }))
             .catch(
                 (error: unknown) =>
                     !cancelled &&

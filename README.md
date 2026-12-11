@@ -34,7 +34,7 @@ The tests in `e2e/` run the app in Chromium. Before the first run, install the b
 - Playwright starts its own dev server at http://localhost:5174, so it can run next to `npm run dev`.
 - The Supabase variables are set empty for that server, so the tests cover the local-only app (no login) even when `.env.local` is set.
 - The browser clock is fixed at 2026-06-15, with a Hungarian locale and a light color scheme. Ages and scores therefore don't depend on the real date.
-- The score API runs inside that dev server. Offline cases are tested by blocking `/api` requests.
+- The score API runs inside that dev server. Server failures are tested by blocking `/api` requests.
 - Expected scores come from the real tables in `server/data`. If those tables are regenerated, the expected values in `e2e/helpers.ts` (`REFERENCE`) may need updating.
 - After a failed run, `npx playwright show-report` opens the HTML report.
 
@@ -105,7 +105,7 @@ The score tables and all scoring rules live on the server (`server/`); the brows
 
 - **Development:** `npm run dev` serves the API at `/api` from the Vite server (`vite.config.ts`); no second process is needed.
 - **Production:** `npm run build && npm start` runs `server/index.ts`, which serves the API and `dist/` on one port. To host the app elsewhere, build it with `VITE_API_URL` set to the API's URL and start the server with `API_CORS_ORIGIN` set to the app's origin.
-- **Offline:** the last answer of each call is kept in localStorage (`katona-alkalmassagi:api:*`). Without the server the app shows the cached rules, tables and scores with a notice. A test added or changed offline is scored once the server is reachable again. The very first visit needs the server.
+- **No offline use:** API answers are not stored in the browser. Without the server the app shows an error; the saved tests themselves stay in localStorage.
 
 ## Architecture
 
@@ -113,7 +113,7 @@ The score tables and all scoring rules live on the server (`server/`); the brows
 src/
   domain/      shared with the server: types (incl. the API contract), exercise catalogue, training ids, age, validation
   auth/        Supabase auth context: email link, passkeys
-  data/        infrastructure: score API client + offline cache, versioned localStorage, Supabase client, remote repository, sync merge
+  data/        infrastructure: score API client, versioned localStorage, Supabase client, remote repository, sync merge
   state/       app state (reducer + context), training rules provider, evaluation hook (via the API)
   i18n/        typed dictionaries (hu is the source; en must match its keys) + provider
   theme/       light / dark theme (Bootstrap data-bs-theme)
